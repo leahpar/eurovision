@@ -8,20 +8,21 @@ use Symfony\Component\Filesystem\Filesystem;
 class ConfigService
 {
     private string $configFilePath;
-    /** @var array{eurovision: array{edition: string, teams: list<string>, performances: array<string, array{name: string, artist: string, song: string, flag: string}>}}|null */
+    /** @var array{eurovision: array{edition: string, teams: list<string>, performances: array<string, array{name: string, flagType: string, flag: string, metadata: array<string, mixed>}>}}|null */
     private ?array $config = null;
 
     public function __construct(
         private readonly ParameterBagInterface $parameterBag,
         private readonly Filesystem $filesystem
     ) {
-        $this->configFilePath = $this->parameterBag->get('kernel.project_dir') . '/config/data/eurovision.json';
+        $appMode = $this->parameterBag->get('app.mode');
+        $this->configFilePath = $this->parameterBag->get('kernel.project_dir') . '/config/data/' . $appMode . '.json';
     }
 
     /**
      * Récupère toute la configuration.
-     * 
-     * @return array{eurovision: array{edition: string, teams: list<string>, performances: array<string, array{name: string, artist: string, song: string, flag: string}>}}
+     *
+     * @return array{eurovision: array{edition: string, teams: list<string>, performances: array<string, array{name: string, flagType: string, flag: string, metadata: array<string, mixed>}>}}
      */
     public function getConfig(): array
     {
@@ -37,33 +38,33 @@ class ConfigService
      */
     public function getEdition(): string
     {
-        return $this->getConfig()['eurovision']['edition'] ?? '';
+        return $this->getConfig()['eurovision']['edition'];
     }
 
     /**
      * Récupère la liste des équipes.
-     * 
+     *
      * @return list<string>
      */
     public function getTeams(): array
     {
-        return $this->getConfig()['eurovision']['teams'] ?? [];
+        return $this->getConfig()['eurovision']['teams'];
     }
 
     /**
      * Récupère la liste des performances.
-     * 
-     * @return array<string, array{name: string, artist: string, song: string, flag: string}>
+     *
+     * @return array<string, array{name: string, flagType: string, flag: string, metadata: array<string, mixed>}>
      */
     public function getPerformances(): array
     {
-        return $this->getConfig()['eurovision']['performances'] ?? [];
+        return $this->getConfig()['eurovision']['performances'];
     }
 
     /**
      * Récupère une performance spécifique par son code pays.
-     * 
-     * @return array{name: string, artist: string, song: string, flag: string}|null
+     *
+     * @return array{name: string, flagType: string, flag: string, metadata: array<string, mixed>}|null
      */
     public function getPerformance(string $countryCode): ?array
     {
