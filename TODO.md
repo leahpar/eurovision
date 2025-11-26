@@ -1,41 +1,39 @@
 # Tâches de développement - Évolution multi-modes
 
-## Phase 1 : Préparation et infrastructure
+## Phase 1 : Préparation et infrastructure ✅ TERMINÉE
 
-### 1.1 Configuration de base
-- [ ] Ajouter la variable `APP_MODE` dans `.env` (valeurs possibles : `eurovision`, `miss_france`)
-- [ ] Rendre `APP_MODE` accessible en tant que paramètre Symfony
-- [ ] Passer `APP_MODE` comme variable globale Twig
-- [ ] Tester que la variable est bien accessible partout
+### 1.1 Configuration de base ✅
+- [x] Ajouter la variable `APP_MODE` dans `.env` (valeurs possibles : `eurovision`, `miss_france`)
+- [x] Rendre `APP_MODE` accessible en tant que paramètre Symfony
+- [x] Passer `APP_MODE` comme variable globale Twig
+- [x] ConfigService adapté pour charger le fichier selon APP_MODE
 
-### 1.2 Restructuration données Eurovision
-- [ ] Modifier la structure JSON `eurovision.json` :
-  - [ ] Ajouter l'attribut' `flagType: "emoji"` à la racine
-  - [ ] Créer le champ `metadata` et y déplacer `artist` et `song`
-  - [ ] Valider la structure JSON
-- [ ] Commiter les nouvelles données
+### 1.2 Restructuration données Eurovision ✅
+- [x] Modifier la structure JSON `eurovision.json` :
+  - [x] Ajouter le champ `flagType: "emoji"` à chaque performance
+  - [x] Créer le champ `metadata` et y déplacer `artist` et `song`
+  - [x] Valider la structure JSON
+- [x] Commit : 46104ce
 
-### 1.3 Adaptation ConfigService
-- [ ] Modifier `ConfigService::getPerformances()` pour gérer `flagType` et `metadata`
-- [ ] Ajouter des méthodes helper pour extraire les métadonnées selon le mode
-- [ ] Écrire/adapter les tests unitaires
-- [ ] Linter le code PHP
+### 1.3 Adaptation Services et Templates ✅
+- [x] Adapter `ConfigService` pour gérer `flagType` et `metadata`
+- [x] Adapter `VoteService` pour extraire artist/song depuis metadata
+- [x] Adapter templates `vote/index.html.twig` pour utiliser metadata
+- [x] Linter le code PHP (PHPStan niveau 6)
+- [x] Linter les templates Twig
+- [x] Commit : 44a6323
 
-## Phase 2 : Templates et affichage
+## Phase 2 : Templates et affichage (EN COURS - à continuer demain)
 
-### 2.1 Adaptation templates Twig
-- [ ] Modifier `templates/vote/index.html.twig` pour gérer les deux modes
-  - [ ] Ajouter conditions `{% if app_mode == 'eurovision' %}`
-  - [ ] Adapter affichage flag (emoji vs image)
-  - [ ] Adapter affichage métadonnées selon le mode
-- [ ] Modifier `templates/results/index.html.twig` de la même manière
-- [ ] Modifier `templates/connection/index.html.twig` si nécessaire
-- [ ] Linter les templates Twig
-
-### 2.2 Ressources images régions
+### 2.1 Gestion des flags emoji/images ⏳ SESSION DÉDIÉE
+- [ ] Ajouter conditions dans templates pour différencier flagType "emoji" vs "image"
+- [ ] Adapter affichage dans `templates/vote/index.html.twig`
+- [ ] Adapter affichage dans `templates/results/index.html.twig`
 - [ ] Créer le dossier `/public/images/regions/`
-- [ ] *(Images à fournir séparément)*
 - [ ] Documenter la nomenclature des fichiers attendus
+- [ ] Fournir ou trouver les images des régions françaises
+
+**Note :** Cette phase nécessite une session dédiée pour gérer proprement les flags
 
 ## Phase 3 : Thème et styling
 
@@ -54,12 +52,12 @@
 - [ ] Valider la structure JSON
 - [ ] Tester le chargement via ConfigService
 
-### 4.2 Adaptation ConfigService pour multi-fichiers
-- [ ] Modifier le chemin du fichier config selon `APP_MODE`
+### 4.2 Adaptation ConfigService pour multi-fichiers ✅
+- [x] ConfigService charge déjà le bon fichier selon `APP_MODE`
   - Eurovision : `config/data/eurovision.json`
   - Miss France : `config/data/miss_france.json`
-- [ ] Adapter les tests unitaires
-- [ ] Linter le code
+- [ ] Adapter les tests unitaires (si nécessaire)
+- [x] Code linté
 
 ## Phase 5 : Tests et validation
 
