@@ -123,7 +123,7 @@ class VoteService
             }
 
             // Score doit être un entier entre 0 et 10
-            if (!is_numeric($score) || (int)$score != $score || $score < 0 || $score > 10) {
+            if ($score < 0 || $score > 10) {
                 throw new \InvalidArgumentException(sprintf('Le score pour le pays "%s" doit être un entier entre 0 et 10.', $countryCode));
             }
         }
@@ -187,7 +187,7 @@ class VoteService
 
     /**
      * Calcule le classement des performances.
-     * 
+     *
      * @return array<string, array{
      *     countryCode: string,
      *     name: string,
@@ -209,8 +209,8 @@ class VoteService
             $ranking[$countryCode] = [
                 'countryCode' => $countryCode,
                 'name' => $performance['name'],
-                'artist' => $performance['artist'],
-                'song' => $performance['song'],
+                'artist' => $performance['metadata']['artist'] ?? '',
+                'song' => $performance['metadata']['song'] ?? '',
                 'flag' => $performance['flag'],
                 'averageScore' => 0,
                 'totalVotes' => 0,
@@ -245,7 +245,7 @@ class VoteService
 
     /**
      * Filtre le classement par équipe.
-     * 
+     *
      * @param string $team Équipe à filtrer
      * @return array<string, array{
      *     countryCode: string,
@@ -268,8 +268,8 @@ class VoteService
             $ranking[$countryCode] = [
                 'countryCode' => $countryCode,
                 'name' => $performance['name'],
-                'artist' => $performance['artist'],
-                'song' => $performance['song'],
+                'artist' => $performance['metadata']['artist'] ?? '',
+                'song' => $performance['metadata']['song'] ?? '',
                 'flag' => $performance['flag'],
                 'averageScore' => 0,
                 'totalVotes' => 0,
