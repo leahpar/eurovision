@@ -18,7 +18,7 @@ body[data-mode="eurovision"] {
 }
 
 /* Mode Miss France - Thème bleu/rose */
-body[data-mode="miss_france"] {
+body[data-mode="missfrance"] {
   --primary-start: #3B82F6; /* blue-500 */
   --primary-end: #EC4899; /* pink-500 */
   --primary-dark-start: #2563EB; /* blue-600 */
@@ -64,34 +64,34 @@ body {
 /* Override Tailwind colors with mode-specific colors */
 body[data-mode="eurovision"] .text-indigo-600,
 body[data-mode="eurovision"] .text-indigo-700,
-body[data-mode="miss_france"] .text-indigo-600,
-body[data-mode="miss_france"] .text-indigo-700 {
+body[data-mode="missfrance"] .text-indigo-600,
+body[data-mode="missfrance"] .text-indigo-700 {
   color: var(--accent-color) !important;
 }
 
 body[data-mode="eurovision"] .bg-indigo-600,
-body[data-mode="miss_france"] .bg-indigo-600 {
+body[data-mode="missfrance"] .bg-indigo-600 {
   background-color: var(--accent-color) !important;
 }
 
 body[data-mode="eurovision"] .hover\:bg-indigo-700:hover,
-body[data-mode="miss_france"] .hover\:bg-indigo-700:hover {
+body[data-mode="missfrance"] .hover\:bg-indigo-700:hover {
   background-color: var(--accent-color) !important;
   filter: brightness(0.9);
 }
 
 body[data-mode="eurovision"] .bg-indigo-100,
-body[data-mode="miss_france"] .bg-indigo-100 {
+body[data-mode="missfrance"] .bg-indigo-100 {
   background-color: var(--accent-bg) !important;
 }
 
 body[data-mode="eurovision"] .text-indigo-800,
-body[data-mode="miss_france"] .text-indigo-800 {
+body[data-mode="missfrance"] .text-indigo-800 {
   color: var(--accent-color) !important;
 }
 
 body[data-mode="eurovision"] .text-indigo-500,
-body[data-mode="miss_france"] .text-indigo-500 {
+body[data-mode="missfrance"] .text-indigo-500 {
   color: var(--accent-color) !important;
 }
 

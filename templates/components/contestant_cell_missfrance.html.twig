@@ -1,11 +1,4 @@
 {# Cellule de candidate Miss France dans le tableau de résultats #}
 <div class="flex items-center">
-    <img :src="'https://flagcdn.com/w80/' + entry.regionCode.toLowerCase() + '.png'"
-         :alt="entry.name"
-         class="w-8 h-8 object-cover rounded mr-2"
-         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-    <div class="w-8 h-8 bg-gradient-to-br from-blue-400 to-red-400 rounded items-center justify-center text-white font-bold text-xs mr-2 hidden">
-        <span x-text="entry.regionCode"></span>
-    </div>
     <span class="font-medium" x-text="entry.name"></span>
 </div>

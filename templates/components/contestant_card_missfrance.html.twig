@@ -3,16 +3,6 @@
     class="overflow-hidden shadow rounded-lg hover:shadow-lg transition-all vote-card relative">
     <div class="px-2 py-4 sm:px-3 sm:py-4">
         <div class="flex">
-            {# Image de la région française #}
-            <div class="mr-3 flex-shrink-0">
-                <img :src="'https://flagcdn.com/w80/' + performance.regionCode.toLowerCase() + '.png'"
-                     :alt="performance.name"
-                     class="w-12 h-12 object-cover rounded"
-                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
-                <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-red-400 rounded items-center justify-center text-white font-bold text-xs hidden">
-                    <span x-text="performance.regionCode"></span>
-                </div>
-            </div>
             <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between">
                     <h3 class="text-lg leading-6 font-bold text-gray-900 truncate" x-text="performance.name"></h3>
