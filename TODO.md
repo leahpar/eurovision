@@ -23,21 +23,26 @@
 - [x] Linter les templates Twig
 - [x] Commit : 44a6323
 
-## Phase 2 : Templates et affichage (EN COURS - à continuer demain)
+## Phase 2 : Templates et affichage ✅ TERMINÉE
 
-### 2.1 Gestion des cartes de contestants ⏳ SESSION DÉDIÉE
-- [ ] Créer template `templates/components/contestant_card_eurovision.html.twig`
+### 2.1 Gestion des cartes de contestants ✅
+- [x] Créer template `templates/components/contestant_card_eurovision.html.twig`
   - Utiliser emoji flags depuis metadata
   - Afficher artist et song depuis metadata
-- [ ] Créer template `templates/components/contestant_card_missfrance.html.twig`
-  - Construire URL image depuis regionCode : ex `https://example.com/regions/{{ regionCode|lower }}.png`
+- [x] Créer template `templates/components/contestant_card_missfrance.html.twig`
+  - Construire URL image depuis regionCode : ex `https://flagcdn.com/w80/{{ regionCode|lower }}.png`
   - Afficher les metadata spécifiques Miss France
-- [ ] Adapter `templates/vote/index.html.twig` :
+- [x] Créer templates pour les cellules de résultats
+  - `contestant_cell_eurovision.html.twig`
+  - `contestant_cell_missfrance.html.twig`
+- [x] Adapter `templates/vote/index.html.twig` :
   - Inclure le bon template selon APP_MODE
   - `{% if app_mode == 'eurovision' %}{% include 'components/contestant_card_eurovision.html.twig' %}`
-  - `{% elif app_mode == 'miss_france' %}{% include 'components/contestant_card_missfrance.html.twig' %}`
-- [ ] Adapter `templates/results/index.html.twig` de la même manière
-- [ ] Linter les templates Twig
+  - `{% elseif app_mode == 'miss_france' %}{% include 'components/contestant_card_missfrance.html.twig' %}`
+- [x] Adapter `templates/results/index.html.twig` de la même manière
+- [x] Adapter les statistiques pour gérer les deux modes
+- [x] Linter les templates Twig
+- [x] Commit : 37e129d
 
 **Note :**
 - Plus besoin de stocker `flagType` dans les données
