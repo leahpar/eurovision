@@ -32,7 +32,7 @@
 
 ### Services ✅ ADAPTÉS
 - **ConfigService** :
-  - Charge dynamiquement le fichier selon `APP_MODE` (eurovision.json ou miss_france.json)
+  - Charge dynamiquement le fichier selon `APP_MODE` (eurovision.json ou missfrance.json)
   - Gère la nouvelle structure avec `flagType` et `metadata`
 - **VoteService** :
   - Extrait `artist` et `song` depuis `metadata` pour les rankings
@@ -51,7 +51,7 @@
 - Pas de complexité multi-événements dans une seule base
 
 ### 2. Configuration par mode ✅ IMPLÉMENTÉE
-- Variable `.env` : `APP_MODE=eurovision` ou `APP_MODE=miss_france`
+- Variable `.env` : `APP_MODE=eurovision` ou `APP_MODE=missfrance`
 - Paramètre Symfony `app.mode` configuré dans `config/services.yaml`
 - Variable globale Twig `app_mode` disponible dans tous les templates
 - Pas de service AppModeConfig dédié (gestion simple avec des `if` en Twig)
@@ -82,7 +82,7 @@
 
 ```json
 {
-  "miss_france": {
+  "missfrance": {
     "edition": "Miss France 2026",
     "teams": ["Les Langlois", "Les Ribet", ...],
     "performances": {
@@ -116,6 +116,6 @@
 - Trouver/créer les images des régions françaises
 
 ### Ensuite
-- Créer le fichier `config/data/miss_france.json` avec quelques régions de test
+- Créer le fichier `config/data/missfrance.json` avec quelques régions de test
 - Personnalisation Tailwind (couleurs, logo selon mode)
 - Tests complets en mode Eurovision puis Miss France
