@@ -1,6 +1,17 @@
 {# Card pour une candidate Miss France #}
 <div :class="{'bg-white': getScore(countryCode) > 0, 'bg-gray-100': getScore(countryCode) === 0}"
     class="overflow-hidden shadow rounded-lg hover:shadow-lg transition-all vote-card relative">
+
+    {# Photo de la candidate #}
+    <template x-if="performance.metadata.photo">
+        <div class="w-full h-48 overflow-hidden bg-gray-200">
+            <img :src="performance.metadata.photo"
+                 :alt="performance.metadata.candidate"
+                 class="w-full h-full object-cover object-top"
+                 loading="lazy">
+        </div>
+    </template>
+
     <div class="px-2 py-4 sm:px-3 sm:py-4">
         <div class="flex">
             <div class="flex-1 min-w-0">
