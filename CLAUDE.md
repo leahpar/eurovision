@@ -22,13 +22,13 @@ Il y a une page de résultats avec le classement des prestations.
 - **Symfony**: 7.2+
 - **Javascript**: vanilla, ES6+
 
-## Specifications & cahier des charges
+## Ressources utiles :
 
-- [Cahier des charges](specifications.md)
+- [Specifications & Cahier des charges](specifications.md)
+- [Tâches de développement initiales](TODO_v1.md)
+- [Migration de l'application vers le mode multi-modes](TODO.md)
 
-## Tâches de développement
-
-- [Tâches de développement](TODO.md)
+- [Cahier de notes](notes.md) (fichier en libre accès comme carnet de notes, n'hésitez pas à l'utiliser)
 
 ## Comment travailler
 
