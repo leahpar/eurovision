@@ -18,7 +18,8 @@ class VoteService
         private readonly Filesystem $filesystem,
         private readonly ConfigService $configService
     ) {
-        $this->votesFilePath = $this->parameterBag->get('kernel.project_dir') . '/var/storage/votes.json';
+        $appMode = $this->parameterBag->get('app.mode');
+        $this->votesFilePath = $this->parameterBag->get('kernel.project_dir') . '/var/storage/votes_' . $appMode . '.json';
     }
 
     /**
