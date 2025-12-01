@@ -4,7 +4,7 @@
 
     {# Photo de la candidate #}
     <template x-if="performance.metadata.photo">
-        <div class="w-full h-48 overflow-hidden bg-gray-200">
+        <div class="w-full aspect-{3/4] overflow-hidden bg-gray-200">
             <img :src="performance.metadata.photo"
                  :alt="performance.metadata.candidate"
                  class="w-full h-full object-cover object-top"
@@ -21,11 +21,10 @@
                         Non noté
                     </span>
                 </div>
-                <p class="text-sm truncate">
+                <p class="text-sm">
                     <span class="text-gray-500" x-text="performance.metadata.candidate"></span>
-                    <template x-if="performance.metadata.age">
-                        <span class="text-gray-400" x-text="', ' + performance.metadata.age + ' ans'"></span>
-                    </template>
+                    <span class="text-gray-400" x-text="' - ' + performance.metadata.age + ' ans'"></span>
+                    <span class="text-gray-400" x-text="' - ' + String(performance.metadata.height).replace(/\.|m/, 'm').replace(/^(\dm)(\d)$/, '$1$20')"></span>
                 </p>
             </div>
         </div>
