@@ -1,0 +1,45 @@
+{# Card pour une candidate Miss France #}
+<div :class="{'bg-white': getScore(countryCode) > 0, 'bg-gray-100': getScore(countryCode) === 0}"
+    class="overflow-hidden shadow rounded-lg hover:shadow-lg transition-all vote-card relative">
+    <div class="px-2 py-4 sm:px-3 sm:py-4">
+        <div class="flex">
+            {# Image de la région française #}
+            <div class="mr-3 flex-shrink-0">
+                <img :src="'https://flagcdn.com/w80/' + performance.regionCode.toLowerCase() + '.png'"
+                     :alt="performance.name"
+                     class="w-12 h-12 object-cover rounded"
+                     onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-red-400 rounded items-center justify-center text-white font-bold text-xs hidden">
+                    <span x-text="performance.regionCode"></span>
+                </div>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-lg leading-6 font-bold text-gray-900 truncate" x-text="performance.name"></h3>
+                    <span x-show="getScore(countryCode) === 0" class="inline-block ml-2 px-2 py-0.5 text-xs bg-yellow-100 text-yellow-800 rounded-full">
+                        Non noté
+                    </span>
+                </div>
+                <p class="text-sm truncate">
+                    <span class="text-gray-500" x-text="performance.metadata.candidate"></span>
+                    <template x-if="performance.metadata.age">
+                        <span class="text-gray-400" x-text="', ' + performance.metadata.age + ' ans'"></span>
+                    </template>
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <div class="grid grid-cols-10 gap-1">
+                <template x-for="n in 10" :key="n">
+                    <button
+                        @click="setScore(countryCode, n)"
+                        :class="{'active': isActive(countryCode, n)}"
+                        class="score-button h-8 flex items-center justify-center border border-gray-300 rounded-md focus:outline-none hover:bg-gray-100">
+                        <span x-text="n"></span>
+                    </button>
+                </template>
+            </div>
+        </div>
+    </div>
+</div>

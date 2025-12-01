@@ -211,7 +211,13 @@
                 <p class="text-3xl font-bold text-indigo-700" x-text="formatScore(stats.highestScore || 0)"></p>
                 <template x-if="stats.highestScoreCountry">
                     <div class="flex items-center">
-                        <span class="text-3xl mr-2" x-text="stats.highestScoreCountry.flag"></span>
+                        {% if app_mode == 'eurovision' %}
+                            <span class="text-3xl mr-2" x-text="stats.highestScoreCountry.flag"></span>
+                        {% elseif app_mode == 'miss_france' %}
+                            <img :src="'https://flagcdn.com/w80/' + stats.highestScoreCountry.regionCode.toLowerCase() + '.png'"
+                                 :alt="stats.highestScoreCountry.name"
+                                 class="w-8 h-8 object-cover rounded mr-2">
+                        {% endif %}
                         <span class="text-sm font-medium text-gray-600" x-text="stats.highestScoreCountry.name"></span>
                     </div>
                 </template>
@@ -223,7 +229,13 @@
                 <p class="text-3xl font-bold text-indigo-700" x-text="stats.lowestScore !== undefined && stats.lowestScore < 10 ? formatScore(stats.lowestScore) : '-'"></p>
                 <template x-if="stats.lowestScoreCountry">
                     <div class="flex items-center">
-                        <span class="text-3xl mr-2" x-text="stats.lowestScoreCountry.flag"></span>
+                        {% if app_mode == 'eurovision' %}
+                            <span class="text-3xl mr-2" x-text="stats.lowestScoreCountry.flag"></span>
+                        {% elseif app_mode == 'miss_france' %}
+                            <img :src="'https://flagcdn.com/w80/' + stats.lowestScoreCountry.regionCode.toLowerCase() + '.png'"
+                                 :alt="stats.lowestScoreCountry.name"
+                                 class="w-8 h-8 object-cover rounded mr-2">
+                        {% endif %}
                         <span class="text-sm font-medium text-gray-600" x-text="stats.lowestScoreCountry.name"></span>
                     </div>
                 </template>
@@ -295,9 +307,15 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-medium text-gray-600">Le pays le plus clivant</h4>
+                        <h4 class="text-sm font-medium text-gray-600">Le {% if app_mode == 'miss_france' %}plus{% else %}pays le plus{% endif %} clivant{% if app_mode == 'miss_france' %}e{% endif %}</h4>
                         <div class="flex items-center">
-                            <span class="text-3xl mr-2" x-text="stats.divisiveCountry?.flag"></span>
+                            {% if app_mode == 'eurovision' %}
+                                <span class="text-3xl mr-2" x-text="stats.divisiveCountry?.flag"></span>
+                            {% elseif app_mode == 'miss_france' %}
+                                <img :src="'https://flagcdn.com/w80/' + stats.divisiveCountry?.regionCode.toLowerCase() + '.png'"
+                                     :alt="stats.divisiveCountry?.name"
+                                     class="w-8 h-8 object-cover rounded mr-2">
+                            {% endif %}
                             <span class="font-bold text-gray-900" x-text="stats.divisiveCountry?.name"></span>
                             <span class="ml-auto text-sm bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full" x-text="stats.divisiveCountry?.minScore + '-' + stats.divisiveCountry?.maxScore"></span>
                         </div>
@@ -311,9 +329,15 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-medium text-gray-600">Le pays le plus consensuel</h4>
+                        <h4 class="text-sm font-medium text-gray-600">Le {% if app_mode == 'miss_france' %}plus{% else %}pays le plus{% endif %} consensuel{% if app_mode == 'miss_france' %}le{% endif %}</h4>
                         <div class="flex items-center">
-                            <span class="text-3xl mr-2" x-text="stats.consensualCountry?.flag"></span>
+                            {% if app_mode == 'eurovision' %}
+                                <span class="text-3xl mr-2" x-text="stats.consensualCountry?.flag"></span>
+                            {% elseif app_mode == 'miss_france' %}
+                                <img :src="'https://flagcdn.com/w80/' + stats.consensualCountry?.regionCode.toLowerCase() + '.png'"
+                                     :alt="stats.consensualCountry?.name"
+                                     class="w-8 h-8 object-cover rounded mr-2">
+                            {% endif %}
                             <span class="font-bold text-gray-900" x-text="stats.consensualCountry?.name"></span>
                             <span class="ml-auto text-sm bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full" x-text="stats.consensualCountry?.minScore + '-' + stats.consensualCountry?.maxScore"></span>
                         </div>
@@ -441,10 +465,11 @@
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    <div class="flex items-center">
-                                        <span class="text-3xl mr-3" x-text="entry.flag"></span>
-                                        <span class="font-medium" x-text="entry.name"></span>
-                                    </div>
+                                    {% if app_mode == 'eurovision' %}
+                                        {% include 'components/contestant_cell_eurovision.html.twig' %}
+                                    {% elseif app_mode == 'miss_france' %}
+                                        {% include 'components/contestant_cell_missfrance.html.twig' %}
+                                    {% endif %}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap" x-text="entry.artist"></td>
                                 <td class="px-6 py-4 whitespace-nowrap" x-text="entry.song"></td>

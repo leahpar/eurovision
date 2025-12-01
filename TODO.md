@@ -25,15 +25,25 @@
 
 ## Phase 2 : Templates et affichage (EN COURS - à continuer demain)
 
-### 2.1 Gestion des flags emoji/images ⏳ SESSION DÉDIÉE
-- [ ] Ajouter conditions dans templates pour différencier flagType "emoji" vs "image"
-- [ ] Adapter affichage dans `templates/vote/index.html.twig`
-- [ ] Adapter affichage dans `templates/results/index.html.twig`
-- [ ] Créer le dossier `/public/images/regions/`
-- [ ] Documenter la nomenclature des fichiers attendus
-- [ ] Fournir ou trouver les images des régions françaises
+### 2.1 Gestion des cartes de contestants ⏳ SESSION DÉDIÉE
+- [ ] Créer template `templates/components/contestant_card_eurovision.html.twig`
+  - Utiliser emoji flags depuis metadata
+  - Afficher artist et song depuis metadata
+- [ ] Créer template `templates/components/contestant_card_missfrance.html.twig`
+  - Construire URL image depuis regionCode : ex `https://example.com/regions/{{ regionCode|lower }}.png`
+  - Afficher les metadata spécifiques Miss France
+- [ ] Adapter `templates/vote/index.html.twig` :
+  - Inclure le bon template selon APP_MODE
+  - `{% if app_mode == 'eurovision' %}{% include 'components/contestant_card_eurovision.html.twig' %}`
+  - `{% elif app_mode == 'miss_france' %}{% include 'components/contestant_card_missfrance.html.twig' %}`
+- [ ] Adapter `templates/results/index.html.twig` de la même manière
+- [ ] Linter les templates Twig
 
-**Note :** Cette phase nécessite une session dédiée pour gérer proprement les flags
+**Note :**
+- Plus besoin de stocker `flagType` dans les données
+- Chaque template gère sa propre logique d'affichage
+- Pour Eurovision : utiliser directement les emoji flags
+- Pour Miss France : stocker uniquement `regionCode`, l'URL sera construite dans le template
 
 ## Phase 3 : Thème et styling
 
