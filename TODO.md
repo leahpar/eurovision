@@ -3,7 +3,7 @@
 ## Phase 1 : Préparation et infrastructure ✅ TERMINÉE
 
 ### 1.1 Configuration de base ✅
-- [x] Ajouter la variable `APP_MODE` dans `.env` (valeurs possibles : `eurovision`, `miss_france`)
+- [x] Ajouter la variable `APP_MODE` dans `.env` (valeurs possibles : `eurovision`, `missfrance`)
 - [x] Rendre `APP_MODE` accessible en tant que paramètre Symfony
 - [x] Passer `APP_MODE` comme variable globale Twig
 - [x] ConfigService adapté pour charger le fichier selon APP_MODE
@@ -38,7 +38,7 @@
 - [x] Adapter `templates/vote/index.html.twig` :
   - Inclure le bon template selon APP_MODE
   - `{% if app_mode == 'eurovision' %}{% include 'components/contestant_card_eurovision.html.twig' %}`
-  - `{% elseif app_mode == 'miss_france' %}{% include 'components/contestant_card_missfrance.html.twig' %}`
+  - `{% elseif app_mode == 'missfrance' %}{% include 'components/contestant_card_missfrance.html.twig' %}`
 - [x] Adapter `templates/results/index.html.twig` de la même manière
 - [x] Adapter les statistiques pour gérer les deux modes
 - [x] Linter les templates Twig
@@ -67,20 +67,33 @@
 - Mode Miss France : utilise un dégradé bleu/rose
 - Accessibilité : les contrastes sont maintenus
 
-## Phase 4 : Configuration Miss France
+## Phase 4 : Configuration Miss France ✅ TERMINÉE
 
-### 4.1 Données Miss France
-- [ ] Créer le fichier `config/data/miss_france.json` avec structure complète
-- [ ] Ajouter des données de test (quelques régions)
-- [ ] Valider la structure JSON
-- [ ] Tester le chargement via ConfigService
+### 4.1 Données Miss France ✅
+- [x] Fichier `config/data/missfrance.json` créé avec 30 candidates
+- [x] Structure complète avec edition, teams, performances
+- [x] Metadata : candidate, age, height, city, photo
+- [x] Validation de la structure JSON
+- [x] Pas de regionCode ni d'images de régions (choix de simplification)
 
-### 4.2 Adaptation ConfigService pour multi-fichiers ✅
+### 4.2 Adaptation templates Miss France ✅
+- [x] Templates Miss France simplifiés sans drapeaux/images
+- [x] contestant_card_missfrance.html.twig : affichage simple
+- [x] contestant_cell_missfrance.html.twig : nom uniquement
+- [x] Adaptation du template results pour Miss France
+- [x] Tous les templates lintés
+- [x] Commit : 53ca865
+
+### 4.3 ConfigService ✅
 - [x] ConfigService charge déjà le bon fichier selon `APP_MODE`
   - Eurovision : `config/data/eurovision.json`
-  - Miss France : `config/data/miss_france.json`
-- [ ] Adapter les tests unitaires (si nécessaire)
+  - Miss France : `config/data/missfrance.json`
 - [x] Code linté
+
+**Note :**
+- APP_MODE = `missfrance` (sans underscore)
+- Pas d'images de régions, affichage simplifié
+- Les données sont prêtes avec 30 candidates complètes
 
 ## Phase 5 : Tests et validation
 
@@ -91,7 +104,7 @@
 - [ ] Valider sur mobile et desktop
 
 ### 5.2 Tests mode Miss France
-- [ ] Déployer en mode `APP_MODE=miss_france`
+- [ ] Déployer en mode `APP_MODE=missfrance`
 - [ ] Tester toutes les pages
 - [ ] Vérifier affichage des images régions
 - [ ] Vérifier les métadonnées Miss France
