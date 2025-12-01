@@ -1,347 +1,308 @@
 {
-    "eurovision": {
-        "edition": "Eurovision 2025",
-        "teams": [
-            "Les Langlois",
-            "Les Ribet",
-            "Les Lucas",
-            "Les Potes",
-            "Invités"
-        ],
-        "performances": {
-            "FRA": {
-                "name": "France",
-                "flagType": "emoji",
-                "flag": "🇫🇷",
-                "metadata": {
-                    "artist": "Louane",
-                    "song": "Maman"
-                }
-            },
-            "GER": {
-                "name": "Germany",
-                "flagType": "emoji",
-                "flag": "🇩🇪",
-                "metadata": {
-                    "artist": "Abor & Tynna",
-                    "song": "Baller"
-                }
-            },
-            "ITA": {
-                "name": "Italy",
-                "flagType": "emoji",
-                "flag": "🇮🇹",
-                "metadata": {
-                    "artist": "Lucio Corsi",
-                    "song": "Volevo Essere Un Duro"
-                }
-            },
-            "ESP": {
-                "name": "Spain",
-                "flagType": "emoji",
-                "flag": "🇪🇸",
-                "metadata": {
-                    "artist": "Melody",
-                    "song": "ESA DIVA"
-                }
-            },
-            "GBR": {
-                "name": "United Kingdom",
-                "flagType": "emoji",
-                "flag": "🇬🇧",
-                "metadata": {
-                    "artist": "Remember Monday",
-                    "song": "What The Hell Just Happened?"
-                }
-            },
-            "CHE": {
-                "name": "Switzerland",
-                "flagType": "emoji",
-                "flag": "🇨🇭",
-                "metadata": {
-                    "artist": "Zoë Më",
-                    "song": "Voyage"
-                }
-            },
-            "SWE": {
-                "name": "Sweden",
-                "flagType": "emoji",
-                "flag": "🇸🇪",
-                "metadata": {
-                    "artist": "KAJ",
-                    "song": "Bara Bada Bastu"
-                }
-            },
-            "NLD": {
-                "name": "Netherlands",
-                "flagType": "emoji",
-                "flag": "🇳🇱",
-                "metadata": {
-                    "artist": "Claude",
-                    "song": "C'est La Vie"
-                }
-            },
-            "NOR": {
-                "name": "Norway",
-                "flagType": "emoji",
-                "flag": "🇳🇴",
-                "metadata": {
-                    "artist": "Kyle Alessandro",
-                    "song": "Lighter"
-                }
-            },
-            "BEL": {
-                "name": "Belgium",
-                "flagType": "emoji",
-                "flag": "🇧🇪",
-                "metadata": {
-                    "artist": "Red Sebastian",
-                    "song": "Strobe Lights"
-                }
-            },
-            "AZE": {
-                "name": "Azerbaijan",
-                "flagType": "emoji",
-                "flag": "🇦🇿",
-                "metadata": {
-                    "artist": "Mamagama",
-                    "song": "Run With U"
-                }
-            },
-            "SMR": {
-                "name": "San Marino",
-                "flagType": "emoji",
-                "flag": "🇸🇲",
-                "metadata": {
-                    "artist": "Gabry Ponte",
-                    "song": "Tutta L'Italia"
-                }
-            },
-            "ALB": {
-                "name": "Albania",
-                "flagType": "emoji",
-                "flag": "🇦🇱",
-                "metadata": {
-                    "artist": "Shkodra Elektronike",
-                    "song": "Zjerm"
-                }
-            },
-            "HRV": {
-                "name": "Croatia",
-                "flagType": "emoji",
-                "flag": "🇭🇷",
-                "metadata": {
-                    "artist": "Marko Bošnjak",
-                    "song": "Poison Cake"
-                }
-            },
-            "CYP": {
-                "name": "Cyprus",
-                "flagType": "emoji",
-                "flag": "🇨🇾",
-                "metadata": {
-                    "artist": "Theo Evan",
-                    "song": "Shh"
-                }
-            },
-            "PRT": {
-                "name": "Portugal",
-                "flagType": "emoji",
-                "flag": "🇵🇹",
-                "metadata": {
-                    "artist": "NAPA",
-                    "song": "Deslocado"
-                }
-            },
-            "AUS": {
-                "name": "Australia",
-                "flagType": "emoji",
-                "flag": "🇦🇺",
-                "metadata": {
-                    "artist": "Go-Jo",
-                    "song": "Milkshake Man"
-                }
-            },
-            "MNE": {
-                "name": "Montenegro",
-                "flagType": "emoji",
-                "flag": "🇲🇪",
-                "metadata": {
-                    "artist": "Nina Žižić",
-                    "song": "Dobrodošli"
-                }
-            },
-            "IRL": {
-                "name": "Ireland",
-                "flagType": "emoji",
-                "flag": "🇮🇪",
-                "metadata": {
-                    "artist": "EMMY",
-                    "song": "Laika Party"
-                }
-            },
-            "LVA": {
-                "name": "Latvia",
-                "flagType": "emoji",
-                "flag": "🇱🇻",
-                "metadata": {
-                    "artist": "Tautumeitas",
-                    "song": "Bur Man Laimi"
-                }
-            },
-            "ARM": {
-                "name": "Armenia",
-                "flagType": "emoji",
-                "flag": "🇦🇲",
-                "metadata": {
-                    "artist": "PARG",
-                    "song": "SURVIVOR"
-                }
-            },
-            "AUT": {
-                "name": "Austria",
-                "flagType": "emoji",
-                "flag": "🇦🇹",
-                "metadata": {
-                    "artist": "JJ",
-                    "song": "Wasted Love"
-                }
-            },
-            "GRC": {
-                "name": "Greece",
-                "flagType": "emoji",
-                "flag": "🇬🇷",
-                "metadata": {
-                    "artist": "Klavdia",
-                    "song": "Asteromáta"
-                }
-            },
-            "LTU": {
-                "name": "Lithuania",
-                "flagType": "emoji",
-                "flag": "🇱🇹",
-                "metadata": {
-                    "artist": "Katarsis",
-                    "song": "Tavo Akys"
-                }
-            },
-            "DNK": {
-                "name": "Denmark",
-                "flagType": "emoji",
-                "flag": "🇩🇰",
-                "metadata": {
-                    "artist": "Sissal",
-                    "song": "Hallucination"
-                }
-            },
-            "SVN": {
-                "name": "Slovenia",
-                "flagType": "emoji",
-                "flag": "🇸🇮",
-                "metadata": {
-                    "artist": "Klemen",
-                    "song": "How Much Time Do We Have Left"
-                }
-            },
-            "UKR": {
-                "name": "Ukraine",
-                "flagType": "emoji",
-                "flag": "🇺🇦",
-                "metadata": {
-                    "artist": "Ziferblat",
-                    "song": "Bird of Pray"
-                }
-            },
-            "FIN": {
-                "name": "Finland",
-                "flagType": "emoji",
-                "flag": "🇫🇮",
-                "metadata": {
-                    "artist": "Erika Vikman",
-                    "song": "ICH KOMME"
-                }
-            },
-            "ISR": {
-                "name": "Israel",
-                "flagType": "emoji",
-                "flag": "🇮🇱",
-                "metadata": {
-                    "artist": "Yuval Raphael",
-                    "song": "New Day Will Rise"
-                }
-            },
-            "LUX": {
-                "name": "Luxembourg",
-                "flagType": "emoji",
-                "flag": "🇱🇺",
-                "metadata": {
-                    "artist": "Laura Thorn",
-                    "song": "La Poupée Monte Le Son"
-                }
-            },
-            "MLT": {
-                "name": "Malta",
-                "flagType": "emoji",
-                "flag": "🇲🇹",
-                "metadata": {
-                    "artist": "Miriana Conte",
-                    "song": "SERVING"
-                }
-            },
-            "POL": {
-                "name": "Poland",
-                "flagType": "emoji",
-                "flag": "🇵🇱",
-                "metadata": {
-                    "artist": "Justyna Steczkowska",
-                    "song": "GAJA"
-                }
-            },
-            "SRB": {
-                "name": "Serbia",
-                "flagType": "emoji",
-                "flag": "🇷🇸",
-                "metadata": {
-                    "artist": "Princ",
-                    "song": "Mila"
-                }
-            },
-            "ISL": {
-                "name": "Iceland",
-                "flagType": "emoji",
-                "flag": "🇮🇸",
-                "metadata": {
-                    "artist": "VÆB",
-                    "song": "RÓA"
-                }
-            },
-            "EST": {
-                "name": "Estonia",
-                "flagType": "emoji",
-                "flag": "🇪🇪",
-                "metadata": {
-                    "artist": "Tommy Cash",
-                    "song": "Espresso Macchiato"
-                }
-            },
-            "GEO": {
-                "name": "Georgia",
-                "flagType": "emoji",
-                "flag": "🇬🇪",
-                "metadata": {
-                    "artist": "Mariam Shengelia",
-                    "song": "Freedom"
-                }
-            },
-            "CZE": {
-                "name": "Czech Republic",
-                "flagType": "emoji",
-                "flag": "🇨🇿",
-                "metadata": {
-                    "artist": "ADONXS",
-                    "song": "Kiss Kiss Goodbye"
-                }
-            }
-        }
+  "edition": "Eurovision 2025",
+  "teams": [
+    "Les Langlois",
+    "Les Ribet",
+    "Les Lucas",
+    "Les Potes",
+    "Invités"
+  ],
+  "performances": {
+    "FRA": {
+      "name": "France",
+      "flag": "🇫🇷",
+      "metadata": {
+        "artist": "Louane",
+        "song": "Maman"
+      }
+    },
+    "GER": {
+      "name": "Germany",
+      "flag": "🇩🇪",
+      "metadata": {
+        "artist": "Abor & Tynna",
+        "song": "Baller"
+      }
+    },
+    "ITA": {
+      "name": "Italy",
+      "flag": "🇮🇹",
+      "metadata": {
+        "artist": "Lucio Corsi",
+        "song": "Volevo Essere Un Duro"
+      }
+    },
+    "ESP": {
+      "name": "Spain",
+      "flag": "🇪🇸",
+      "metadata": {
+        "artist": "Melody",
+        "song": "ESA DIVA"
+      }
+    },
+    "GBR": {
+      "name": "United Kingdom",
+      "flag": "🇬🇧",
+      "metadata": {
+        "artist": "Remember Monday",
+        "song": "What The Hell Just Happened?"
+      }
+    },
+    "CHE": {
+      "name": "Switzerland",
+      "flag": "🇨🇭",
+      "metadata": {
+        "artist": "Zoë Më",
+        "song": "Voyage"
+      }
+    },
+    "SWE": {
+      "name": "Sweden",
+      "flag": "🇸🇪",
+      "metadata": {
+        "artist": "KAJ",
+        "song": "Bara Bada Bastu"
+      }
+    },
+    "NLD": {
+      "name": "Netherlands",
+      "flag": "🇳🇱",
+      "metadata": {
+        "artist": "Claude",
+        "song": "C'est La Vie"
+      }
+    },
+    "NOR": {
+      "name": "Norway",
+      "flag": "🇳🇴",
+      "metadata": {
+        "artist": "Kyle Alessandro",
+        "song": "Lighter"
+      }
+    },
+    "BEL": {
+      "name": "Belgium",
+      "flag": "🇧🇪",
+      "metadata": {
+        "artist": "Red Sebastian",
+        "song": "Strobe Lights"
+      }
+    },
+    "AZE": {
+      "name": "Azerbaijan",
+      "flag": "🇦🇿",
+      "metadata": {
+        "artist": "Mamagama",
+        "song": "Run With U"
+      }
+    },
+    "SMR": {
+      "name": "San Marino",
+      "flag": "🇸🇲",
+      "metadata": {
+        "artist": "Gabry Ponte",
+        "song": "Tutta L'Italia"
+      }
+    },
+    "ALB": {
+      "name": "Albania",
+      "flag": "🇦🇱",
+      "metadata": {
+        "artist": "Shkodra Elektronike",
+        "song": "Zjerm"
+      }
+    },
+    "HRV": {
+      "name": "Croatia",
+      "flag": "🇭🇷",
+      "metadata": {
+        "artist": "Marko Bošnjak",
+        "song": "Poison Cake"
+      }
+    },
+    "CYP": {
+      "name": "Cyprus",
+      "flag": "🇨🇾",
+      "metadata": {
+        "artist": "Theo Evan",
+        "song": "Shh"
+      }
+    },
+    "PRT": {
+      "name": "Portugal",
+      "flag": "🇵🇹",
+      "metadata": {
+        "artist": "NAPA",
+        "song": "Deslocado"
+      }
+    },
+    "AUS": {
+      "name": "Australia",
+      "flag": "🇦🇺",
+      "metadata": {
+        "artist": "Go-Jo",
+        "song": "Milkshake Man"
+      }
+    },
+    "MNE": {
+      "name": "Montenegro",
+      "flag": "🇲🇪",
+      "metadata": {
+        "artist": "Nina Žižić",
+        "song": "Dobrodošli"
+      }
+    },
+    "IRL": {
+      "name": "Ireland",
+      "flag": "🇮🇪",
+      "metadata": {
+        "artist": "EMMY",
+        "song": "Laika Party"
+      }
+    },
+    "LVA": {
+      "name": "Latvia",
+      "flag": "🇱🇻",
+      "metadata": {
+        "artist": "Tautumeitas",
+        "song": "Bur Man Laimi"
+      }
+    },
+    "ARM": {
+      "name": "Armenia",
+      "flag": "🇦🇲",
+      "metadata": {
+        "artist": "PARG",
+        "song": "SURVIVOR"
+      }
+    },
+    "AUT": {
+      "name": "Austria",
+      "flag": "🇦🇹",
+      "metadata": {
+        "artist": "JJ",
+        "song": "Wasted Love"
+      }
+    },
+    "GRC": {
+      "name": "Greece",
+      "flag": "🇬🇷",
+      "metadata": {
+        "artist": "Klavdia",
+        "song": "Asteromáta"
+      }
+    },
+    "LTU": {
+      "name": "Lithuania",
+      "flag": "🇱🇹",
+      "metadata": {
+        "artist": "Katarsis",
+        "song": "Tavo Akys"
+      }
+    },
+    "DNK": {
+      "name": "Denmark",
+      "flag": "🇩🇰",
+      "metadata": {
+        "artist": "Sissal",
+        "song": "Hallucination"
+      }
+    },
+    "SVN": {
+      "name": "Slovenia",
+      "flag": "🇸🇮",
+      "metadata": {
+        "artist": "Klemen",
+        "song": "How Much Time Do We Have Left"
+      }
+    },
+    "UKR": {
+      "name": "Ukraine",
+      "flag": "🇺🇦",
+      "metadata": {
+        "artist": "Ziferblat",
+        "song": "Bird of Pray"
+      }
+    },
+    "FIN": {
+      "name": "Finland",
+      "flag": "🇫🇮",
+      "metadata": {
+        "artist": "Erika Vikman",
+        "song": "ICH KOMME"
+      }
+    },
+    "ISR": {
+      "name": "Israel",
+      "flag": "🇮🇱",
+      "metadata": {
+        "artist": "Yuval Raphael",
+        "song": "New Day Will Rise"
+      }
+    },
+    "LUX": {
+      "name": "Luxembourg",
+      "flag": "🇱🇺",
+      "metadata": {
+        "artist": "Laura Thorn",
+        "song": "La Poupée Monte Le Son"
+      }
+    },
+    "MLT": {
+      "name": "Malta",
+      "flag": "🇲🇹",
+      "metadata": {
+        "artist": "Miriana Conte",
+        "song": "SERVING"
+      }
+    },
+    "POL": {
+      "name": "Poland",
+      "flag": "🇵🇱",
+      "metadata": {
+        "artist": "Justyna Steczkowska",
+        "song": "GAJA"
+      }
+    },
+    "SRB": {
+      "name": "Serbia",
+      "flag": "🇷🇸",
+      "metadata": {
+        "artist": "Princ",
+        "song": "Mila"
+      }
+    },
+    "ISL": {
+      "name": "Iceland",
+      "flag": "🇮🇸",
+      "metadata": {
+        "artist": "VÆB",
+        "song": "RÓA"
+      }
+    },
+    "EST": {
+      "name": "Estonia",
+      "flag": "🇪🇪",
+      "metadata": {
+        "artist": "Tommy Cash",
+        "song": "Espresso Macchiato"
+      }
+    },
+    "GEO": {
+      "name": "Georgia",
+      "flag": "🇬🇪",
+      "metadata": {
+        "artist": "Mariam Shengelia",
+        "song": "Freedom"
+      }
+    },
+    "CZE": {
+      "name": "Czech Republic",
+      "flag": "🇨🇿",
+      "metadata": {
+        "artist": "ADONXS",
+        "song": "Kiss Kiss Goodbye"
+      }
     }
+  }
 }

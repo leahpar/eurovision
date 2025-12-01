@@ -213,7 +213,7 @@
                     <div class="flex items-center">
                         {% if app_mode == 'eurovision' %}
                             <span class="text-3xl mr-2" x-text="stats.highestScoreCountry.flag"></span>
-                        {% elseif app_mode == 'miss_france' %}
+                        {% elseif app_mode == 'missfrance' %}
                             <img :src="'https://flagcdn.com/w80/' + stats.highestScoreCountry.regionCode.toLowerCase() + '.png'"
                                  :alt="stats.highestScoreCountry.name"
                                  class="w-8 h-8 object-cover rounded mr-2">
@@ -231,7 +231,7 @@
                     <div class="flex items-center">
                         {% if app_mode == 'eurovision' %}
                             <span class="text-3xl mr-2" x-text="stats.lowestScoreCountry.flag"></span>
-                        {% elseif app_mode == 'miss_france' %}
+                        {% elseif app_mode == 'missfrance' %}
                             <img :src="'https://flagcdn.com/w80/' + stats.lowestScoreCountry.regionCode.toLowerCase() + '.png'"
                                  :alt="stats.lowestScoreCountry.name"
                                  class="w-8 h-8 object-cover rounded mr-2">
@@ -307,11 +307,11 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-medium text-gray-600">Le {% if app_mode == 'miss_france' %}plus{% else %}pays le plus{% endif %} clivant{% if app_mode == 'miss_france' %}e{% endif %}</h4>
+                        <h4 class="text-sm font-medium text-gray-600">Le {% if app_mode == 'missfrance' %}plus{% else %}pays le plus{% endif %} clivant{% if app_mode == 'missfrance' %}e{% endif %}</h4>
                         <div class="flex items-center">
                             {% if app_mode == 'eurovision' %}
                                 <span class="text-3xl mr-2" x-text="stats.divisiveCountry?.flag"></span>
-                            {% elseif app_mode == 'miss_france' %}
+                            {% elseif app_mode == 'missfrance' %}
                                 <img :src="'https://flagcdn.com/w80/' + stats.divisiveCountry?.regionCode.toLowerCase() + '.png'"
                                      :alt="stats.divisiveCountry?.name"
                                      class="w-8 h-8 object-cover rounded mr-2">
@@ -329,11 +329,11 @@
                         </svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-medium text-gray-600">Le {% if app_mode == 'miss_france' %}plus{% else %}pays le plus{% endif %} consensuel{% if app_mode == 'miss_france' %}le{% endif %}</h4>
+                        <h4 class="text-sm font-medium text-gray-600">Le {% if app_mode == 'missfrance' %}plus{% else %}pays le plus{% endif %} consensuel{% if app_mode == 'missfrance' %}le{% endif %}</h4>
                         <div class="flex items-center">
                             {% if app_mode == 'eurovision' %}
                                 <span class="text-3xl mr-2" x-text="stats.consensualCountry?.flag"></span>
-                            {% elseif app_mode == 'miss_france' %}
+                            {% elseif app_mode == 'missfrance' %}
                                 <img :src="'https://flagcdn.com/w80/' + stats.consensualCountry?.regionCode.toLowerCase() + '.png'"
                                      :alt="stats.consensualCountry?.name"
                                      class="w-8 h-8 object-cover rounded mr-2">
@@ -467,7 +467,7 @@
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     {% if app_mode == 'eurovision' %}
                                         {% include 'components/contestant_cell_eurovision.html.twig' %}
-                                    {% elseif app_mode == 'miss_france' %}
+                                    {% elseif app_mode == 'missfrance' %}
                                         {% include 'components/contestant_cell_missfrance.html.twig' %}
                                     {% endif %}
                                 </td>

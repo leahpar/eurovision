@@ -244,7 +244,7 @@
         <template x-for="(performance, countryCode) in performances" :key="countryCode">
             {% if app_mode == 'eurovision' %}
                 {% include 'components/contestant_card_eurovision.html.twig' %}
-            {% elseif app_mode == 'miss_france' %}
+            {% elseif app_mode == 'missfrance' %}
                 {% include 'components/contestant_card_missfrance.html.twig' %}
             {% endif %}
         </template>

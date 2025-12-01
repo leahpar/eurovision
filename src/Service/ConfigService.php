@@ -8,7 +8,6 @@ use Symfony\Component\Filesystem\Filesystem;
 class ConfigService
 {
     private string $configFilePath;
-    /** @var array{eurovision: array{edition: string, teams: list<string>, performances: array<string, array{name: string, flagType: string, flag: string, metadata: array<string, mixed>}>}}|null */
     private ?array $config = null;
 
     public function __construct(
@@ -21,8 +20,6 @@ class ConfigService
 
     /**
      * Récupère toute la configuration.
-     *
-     * @return array{eurovision: array{edition: string, teams: list<string>, performances: array<string, array{name: string, flagType: string, flag: string, metadata: array<string, mixed>}>}}
      */
     public function getConfig(): array
     {
@@ -34,11 +31,11 @@ class ConfigService
     }
 
     /**
-     * Récupère l'édition actuelle de l'Eurovision.
+     * Récupère l'édition actuelle
      */
     public function getEdition(): string
     {
-        return $this->getConfig()['eurovision']['edition'];
+        return $this->getConfig()['edition'];
     }
 
     /**
@@ -48,7 +45,7 @@ class ConfigService
      */
     public function getTeams(): array
     {
-        return $this->getConfig()['eurovision']['teams'];
+        return $this->getConfig()['teams'];
     }
 
     /**
@@ -58,7 +55,7 @@ class ConfigService
      */
     public function getPerformances(): array
     {
-        return $this->getConfig()['eurovision']['performances'];
+        return $this->getConfig()['performances'];
     }
 
     /**
