@@ -1,9 +1,9 @@
 /* Variables CSS par mode */
 :root {
   /* Médailles */
-  --gold: #FFD700;
-  --silver: #C0C0C0;
-  --bronze: #CD7F32;
+  --medal-gold: #FFD700;
+  --medal-silver: #C0C0C0;
+  --medal-bronze: #CD7F32;
 }
 
 /* Mode Eurovision - Thème violet/indigo */
@@ -17,15 +17,21 @@ body[data-mode="eurovision"] {
   --accent-border: #C7D2FE; /* indigo-200 */
 }
 
-/* Mode Miss France - Thème bleu/rose */
+/* Mode Miss France - Couleurs officielles */
 body[data-mode="missfrance"] {
-  --primary-start: #3B82F6; /* blue-500 */
-  --primary-end: #EC4899; /* pink-500 */
-  --primary-dark-start: #2563EB; /* blue-600 */
-  --primary-dark-end: #DB2777; /* pink-600 */
-  --accent-color: #EC4899;
-  --accent-bg: #FCE7F3; /* pink-50 */
-  --accent-border: #FBCFE8; /* pink-200 */
+  --midnight-blue: #04244b;
+  --gold-light: #d5c48f26;
+  --white: white;
+  --gold: #a29163;
+
+  /* Variables pour compatibilité avec les templates */
+  --primary-start: #04244b; /* midnight-blue */
+  --primary-end: #a29163; /* gold */
+  --primary-dark-start: #031a36; /* midnight-blue plus foncé */
+  --primary-dark-end: #8a7a56; /* gold plus foncé */
+  --accent-color: #a29163; /* gold */
+  --accent-bg: #d5c48f26; /* gold-light */
+  --accent-border: #a29163; /* gold */
 }
 
 body {
