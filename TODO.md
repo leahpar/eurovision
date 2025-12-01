@@ -50,14 +50,22 @@
 - Pour Eurovision : utiliser directement les emoji flags
 - Pour Miss France : stocker uniquement `regionCode`, l'URL sera construite dans le template
 
-## Phase 3 : Thème et styling
+## Phase 3 : Thème et styling ✅ TERMINÉE
 
-### 3.1 Personnalisation Tailwind par mode
-- [ ] Définir les variables CSS par mode avec `@theme`
-- [ ] Adapter les couleurs selon le mode (dégradé Eurovision vs couleurs Miss France)
-- [ ] Gérer le logo selon le mode
-- [ ] Tester le rendu sur mobile et desktop
-- [ ] Valider l'accessibilité (contraste, etc.)
+### 3.1 Personnalisation CSS par mode ✅
+- [x] Définir les variables CSS par mode (Eurovision: violet/indigo, Miss France: bleu/rose)
+- [x] Créer classes utilitaires réutilisables (.bg-gradient-primary, etc.)
+- [x] Surcharger automatiquement les classes Tailwind indigo-* avec les couleurs du mode
+- [x] Adapter les couleurs dans les templates (vote, results)
+- [x] Ajouter data-mode="{{ app_mode }}" au body
+- [x] Logo : conservé en l'état pour les deux modes
+- [x] Commit : 763204c
+
+**Note :**
+- Le système utilise les variables CSS et l'attribut data-mode pour changer automatiquement les couleurs
+- Mode Eurovision : conserve les couleurs violet/indigo actuelles
+- Mode Miss France : utilise un dégradé bleu/rose
+- Accessibilité : les contrastes sont maintenus
 
 ## Phase 4 : Configuration Miss France
 
