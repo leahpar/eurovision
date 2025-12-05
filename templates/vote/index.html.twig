@@ -11,7 +11,23 @@
                 <h1 class="text-2xl font-bold">
                     {{ edition }}
                 </h1>
-                <div class="flex items-center">
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center">
+                        <span class="text-sm font-medium mr-2 whitespace-nowrap">Suivi auto</span>
+                        <button
+                            @click="toggleLiveSync"
+                            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                            :class="liveSyncEnabled ? 'bg-green-500' : 'bg-gray-400'"
+                            type="button"
+                            role="switch"
+                            :aria-checked="liveSyncEnabled"
+                            title="Active le scroll automatique vers le participant en cours">
+                            <span
+                                class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                                :class="liveSyncEnabled ? 'translate-x-6' : 'translate-x-1'">
+                            </span>
+                        </button>
+                    </div>
                     <span class="text-white whitespace-nowrap">
                         <span x-text="pseudo"></span> | <span x-text="team"></span>
                     </span>
@@ -35,8 +51,12 @@
             isLoading: false,
             currentContestantId: null,
             liveSyncInterval: null,
+            liveSyncEnabled: false,
 
             init() {
+                // Charger la préférence de suivi automatique
+                const liveSyncPref = localStorage.getItem('liveSyncEnabled');
+                this.liveSyncEnabled = liveSyncPref === 'true';
                 // Vérifier si l'utilisateur est connecté
                 const userData = localStorage.getItem('eurovisionUser');
                 if (!userData) {
@@ -56,8 +76,10 @@
                 // Récupérer les votes existants
                 this.loadUserVotes();
 
-                // Démarrer le live sync pour suivre le participant courant
-                this.startLiveSync();
+                // Démarrer le live sync si activé
+                if (this.liveSyncEnabled) {
+                    this.startLiveSync();
+                }
             },
             
             async loadUserVotes() {
@@ -220,11 +242,34 @@
                 window.location.href = '{{ path('app_home') }}';
             },
 
+            // Toggle du live sync
+            toggleLiveSync() {
+                this.liveSyncEnabled = !this.liveSyncEnabled;
+                localStorage.setItem('liveSyncEnabled', this.liveSyncEnabled);
+
+                if (this.liveSyncEnabled) {
+                    this.startLiveSync();
+                } else {
+                    this.stopLiveSync();
+                }
+            },
+
             // Live sync - démarre le polling pour suivre le participant courant
             startLiveSync() {
+                if (this.liveSyncInterval) {
+                    clearInterval(this.liveSyncInterval);
+                }
                 this.liveSyncInterval = setInterval(() => {
                     this.checkCurrentContestant();
                 }, 2500);
+            },
+
+            // Arrête le live sync
+            stopLiveSync() {
+                if (this.liveSyncInterval) {
+                    clearInterval(this.liveSyncInterval);
+                    this.liveSyncInterval = null;
+                }
             },
 
             // Vérifie si le participant courant a changé
