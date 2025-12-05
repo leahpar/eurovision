@@ -1,5 +1,6 @@
 {# Card pour un contestant Eurovision #}
 <div :class="{'bg-white': getScore(countryCode) > 0, 'bg-gray-100': getScore(countryCode) === 0}"
+    :data-contestant-id="countryCode"
     class="overflow-hidden shadow rounded-lg hover:shadow-lg transition-all vote-card relative">
     <div class="px-2 py-4 sm:px-3 sm:py-4">
         <div class="flex">

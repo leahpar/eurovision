@@ -33,7 +33,9 @@
             message: '',
             messageType: '',
             isLoading: false,
-            
+            currentContestantId: null,
+            liveSyncInterval: null,
+
             init() {
                 // Vérifier si l'utilisateur est connecté
                 const userData = localStorage.getItem('eurovisionUser');
@@ -42,17 +44,20 @@
                     window.location.href = '{{ path('app_home') }}';
                     return;
                 }
-                
+
                 const user = JSON.parse(userData);
                 this.pseudo = user.pseudo;
                 this.team = user.team;
                 this.userId = user.userId || '';
-                
+
                 // Initialiser les performances
                 this.performances = {{ performances|json_encode|raw }};
-                
+
                 // Récupérer les votes existants
                 this.loadUserVotes();
+
+                // Démarrer le live sync pour suivre le participant courant
+                this.startLiveSync();
             },
             
             async loadUserVotes() {
@@ -213,6 +218,45 @@
                 // Conserver les votes mais déconnecter l'utilisateur
                 localStorage.removeItem('eurovisionUser');
                 window.location.href = '{{ path('app_home') }}';
+            },
+
+            // Live sync - démarre le polling pour suivre le participant courant
+            startLiveSync() {
+                this.liveSyncInterval = setInterval(() => {
+                    this.checkCurrentContestant();
+                }, 2500);
+            },
+
+            // Vérifie si le participant courant a changé
+            async checkCurrentContestant() {
+                try {
+                    const response = await fetch('{{ path('api_current_contestant') }}');
+                    const data = await response.json();
+
+                    if (data.success && data.contestantId !== this.currentContestantId) {
+                        this.currentContestantId = data.contestantId;
+
+                        if (data.contestantId) {
+                            this.scrollToContestant(data.contestantId);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Erreur lors de la vérification du participant courant:', error);
+                }
+            },
+
+            // Scroll vers un participant spécifique
+            scrollToContestant(contestantId) {
+                const card = document.querySelector(`[data-contestant-id="${contestantId}"]`);
+                if (card) {
+                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                    // Effet visuel temporaire
+                    card.classList.add('ring-4', 'ring-indigo-500');
+                    setTimeout(() => {
+                        card.classList.remove('ring-4', 'ring-indigo-500');
+                    }, 2000);
+                }
             }
         }));
     });

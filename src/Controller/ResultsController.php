@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Service\ConfigService;
+use App\Service\LiveSyncService;
 use App\Service\VoteService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -14,7 +15,8 @@ class ResultsController extends AbstractController
 {
     public function __construct(
         private readonly ConfigService $configService,
-        private readonly VoteService $voteService
+        private readonly VoteService $voteService,
+        private readonly LiveSyncService $liveSyncService
     ) {
     }
 
@@ -218,6 +220,42 @@ class ResultsController extends AbstractController
                 'success' => false,
                 'message' => 'Erreur: ' . $e->getMessage()
             ], 400);
+        }
+    }
+
+    #[Route('/api/set-current-contestant/{id}', name: 'api_set_current_contestant', methods: ['POST'])]
+    public function setCurrentContestant(string $id): JsonResponse
+    {
+        try {
+            $this->liveSyncService->setCurrentContestant($id);
+
+            return new JsonResponse([
+                'success' => true,
+                'contestantId' => $id
+            ]);
+        } catch (\Exception $e) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    #[Route('/api/current-contestant', name: 'api_current_contestant', methods: ['GET'])]
+    public function getCurrentContestant(): JsonResponse
+    {
+        try {
+            $contestantId = $this->liveSyncService->getCurrentContestant();
+
+            return new JsonResponse([
+                'success' => true,
+                'contestantId' => $contestantId
+            ]);
+        } catch (\Exception $e) {
+            return new JsonResponse([
+                'success' => false,
+                'message' => 'Erreur: ' . $e->getMessage()
+            ], 500);
         }
     }
 }
