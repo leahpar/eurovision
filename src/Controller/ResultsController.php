@@ -18,7 +18,8 @@ class ResultsController extends AbstractController
     ) {
     }
 
-    #[Route('/results', name: 'app_results')]
+    #[Route('/resultats', name: 'app_results')]
+    #[Route('/results')]
     public function index(): Response
     {
         // Récupérer les données nécessaires pour la page de résultats
