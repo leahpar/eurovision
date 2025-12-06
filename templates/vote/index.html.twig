@@ -12,22 +12,6 @@
                     {{ edition }}
                 </h1>
                 <div class="flex items-center space-x-4">
-                    <div class="flex items-center">
-                        <span class="text-sm font-medium mr-2 whitespace-nowrap">Suivi auto</span>
-                        <button
-                            @click="toggleLiveSync"
-                            class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
-                            :class="liveSyncEnabled ? 'bg-green-500' : 'bg-gray-400'"
-                            type="button"
-                            role="switch"
-                            :aria-checked="liveSyncEnabled"
-                            title="Active le scroll automatique vers le participant en cours">
-                            <span
-                                class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
-                                :class="liveSyncEnabled ? 'translate-x-6' : 'translate-x-1'">
-                            </span>
-                        </button>
-                    </div>
                     <span class="text-white whitespace-nowrap">
                         <span x-text="pseudo"></span> | <span x-text="team"></span>
                     </span>
@@ -36,277 +20,6 @@
         </div>
     </div>
 
-{% block javascripts %}
-{{ parent() }}
-<script>
-    document.addEventListener('alpine:init', () => {
-        Alpine.data('voteApp', () => ({
-            pseudo: '',
-            team: '',
-            userId: '',
-            scores: {},
-            performances: {},
-            message: '',
-            messageType: '',
-            isLoading: false,
-            currentContestantId: null,
-            liveSyncInterval: null,
-            liveSyncEnabled: false,
-
-            init() {
-                // Charger la préférence de suivi automatique
-                const liveSyncPref = localStorage.getItem('liveSyncEnabled');
-                this.liveSyncEnabled = liveSyncPref === 'true';
-                // Vérifier si l'utilisateur est connecté
-                const userData = localStorage.getItem('eurovisionUser');
-                if (!userData) {
-                    // Rediriger vers la page de connexion si non connecté
-                    window.location.href = '{{ path('app_home') }}';
-                    return;
-                }
-
-                const user = JSON.parse(userData);
-                this.pseudo = user.pseudo;
-                this.team = user.team;
-                this.userId = user.userId || '';
-
-                // Initialiser les performances
-                this.performances = {{ performances|json_encode|raw }};
-
-                // Récupérer les votes existants
-                this.loadUserVotes();
-
-                // Démarrer le live sync si activé
-                if (this.liveSyncEnabled) {
-                    this.startLiveSync();
-                }
-            },
-            
-            async loadUserVotes() {
-                this.isLoading = true;
-                
-                try {
-                    // Si on a un ID, on l'utilise en priorité
-                    const endpoint = this.userId 
-                        ? `{{ path('api_user_votes') }}?userId=${encodeURIComponent(this.userId)}`
-                        : `{{ path('api_user_votes') }}?pseudo=${encodeURIComponent(this.pseudo)}`;
-                        
-                    const response = await fetch(endpoint);
-                    const data = await response.json();
-                    
-                    if (data.success) {
-                        // Mise à jour du pseudo si fourni par le serveur (toujours prendre la version du serveur)
-                        if (data.pseudo) {
-                            this.pseudo = data.pseudo;
-                            
-                            // Mettre à jour le localStorage
-                            const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                            userData.pseudo = this.pseudo;
-                            localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                        }
-                        
-                        // Mise à jour de l'équipe si fournie par le serveur (toujours prendre la version du serveur)
-                        if (data.team) {
-                            this.team = data.team;
-                            
-                            // Mettre à jour le localStorage
-                            const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                            userData.team = this.team;
-                            localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                        }
-                        
-                        // Récupération des scores
-                        if (data.votes && data.votes.scores) {
-                            this.scores = data.votes.scores;
-                        } else {
-                            // Initialiser un objet scores vide
-                            this.scores = {};
-                        }
-                    } else {
-                        // Initialiser un objet scores vide
-                        this.scores = {};
-                        
-                        // Si l'utilisateur a été supprimé
-                        if (data.userDeleted) {
-                            // Supprimer les données utilisateur du localStorage
-                            localStorage.removeItem('eurovisionUser');
-                            // Rediriger vers la page d'accueil
-                            window.location.href = '{{ path('app_home') }}';
-                            return;
-                        }
-                    }
-                } catch (error) {
-                    console.error('Erreur lors du chargement des votes:', error);
-                    this.showMessage('Erreur lors du chargement de vos votes', 'error');
-                } finally {
-                    this.isLoading = false;
-                }
-            },
-            
-            setScore(countryCode, score) {
-                this.scores[countryCode] = score;
-                this.saveVote(countryCode, score);
-            },
-            
-            getScore(countryCode) {
-                return this.scores[countryCode] || 0;
-            },
-            
-            isActive(countryCode, score) {
-                return this.getScore(countryCode) === score;
-            },
-            
-            async saveVote(countryCode, score) {
-                // Sauvegarder localement d'abord
-                localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
-                
-                try {
-                    const response = await fetch('{{ path('api_vote') }}', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            pseudo: this.pseudo,
-                            team: this.team,
-                            scores: { [countryCode]: score },
-                            userId: this.userId
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    
-                    if (!response.ok) {
-                        this.showMessage(data.message || 'Erreur lors de l\'enregistrement du vote', 'error');
-                        
-                        // Si l'utilisateur a été supprimé
-                        if (data.userDeleted) {
-                            // Supprimer les données utilisateur du localStorage
-                            localStorage.removeItem('eurovisionUser');
-                            // Rediriger vers la page d'accueil après 2 secondes
-                            setTimeout(() => {
-                                window.location.href = '{{ path('app_home') }}';
-                            }, 2000);
-                            return;
-                        }
-                    } else if (data.success) {
-                        // Mettre à jour l'ID utilisateur s'il a été généré ou modifié
-                        if (data.userId && (!this.userId || this.userId !== data.userId)) {
-                            this.userId = data.userId;
-                            
-                            // Mettre à jour le localStorage
-                            const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                            userData.userId = data.userId;
-                            localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                        }
-                        
-                        // Mettre à jour le pseudo si changé par l'admin (toujours prendre la version du serveur)
-                        if (data.pseudo) {
-                            this.pseudo = data.pseudo;
-                            
-                            // Mettre à jour le localStorage
-                            const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                            userData.pseudo = data.pseudo;
-                            localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                        }
-                        
-                        // Mettre à jour l'équipe si changée par l'admin (toujours prendre la version du serveur)
-                        if (data.team) {
-                            this.team = data.team;
-                            
-                            // Mettre à jour le localStorage
-                            const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                            userData.team = data.team;
-                            localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                        }
-                    }
-                } catch (error) {
-                    console.error('Erreur lors de l\'enregistrement du vote:', error);
-                    this.showMessage('Erreur lors de l\'enregistrement du vote', 'error');
-                }
-            },
-            
-            showMessage(message, type = 'info') {
-                this.message = message;
-                this.messageType = type;
-                
-                // Masquer le message après quelques secondes
-                setTimeout(() => {
-                    this.message = '';
-                }, 3000);
-            },
-            
-            disconnectUser() {
-                // Conserver les votes mais déconnecter l'utilisateur
-                localStorage.removeItem('eurovisionUser');
-                window.location.href = '{{ path('app_home') }}';
-            },
-
-            // Toggle du live sync
-            toggleLiveSync() {
-                this.liveSyncEnabled = !this.liveSyncEnabled;
-                localStorage.setItem('liveSyncEnabled', this.liveSyncEnabled);
-
-                if (this.liveSyncEnabled) {
-                    this.startLiveSync();
-                } else {
-                    this.stopLiveSync();
-                }
-            },
-
-            // Live sync - démarre le polling pour suivre le participant courant
-            startLiveSync() {
-                if (this.liveSyncInterval) {
-                    clearInterval(this.liveSyncInterval);
-                }
-                this.liveSyncInterval = setInterval(() => {
-                    this.checkCurrentContestant();
-                }, 2500);
-            },
-
-            // Arrête le live sync
-            stopLiveSync() {
-                if (this.liveSyncInterval) {
-                    clearInterval(this.liveSyncInterval);
-                    this.liveSyncInterval = null;
-                }
-            },
-
-            // Vérifie si le participant courant a changé
-            async checkCurrentContestant() {
-                try {
-                    const response = await fetch('{{ path('api_current_contestant') }}');
-                    const data = await response.json();
-
-                    if (data.success && data.contestantId !== this.currentContestantId) {
-                        this.currentContestantId = data.contestantId;
-
-                        if (data.contestantId) {
-                            this.scrollToContestant(data.contestantId);
-                        }
-                    }
-                } catch (error) {
-                    console.error('Erreur lors de la vérification du participant courant:', error);
-                }
-            },
-
-            // Scroll vers un participant spécifique
-            scrollToContestant(contestantId) {
-                const card = document.querySelector(`[data-contestant-id="${contestantId}"]`);
-                if (card) {
-                    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-                    // Effet visuel temporaire
-                    card.classList.add('ring-4', 'ring-indigo-500');
-                    setTimeout(() => {
-                        card.classList.remove('ring-4', 'ring-indigo-500');
-                    }, 2000);
-                }
-            }
-        }));
-    });
-</script>
-{% endblock %}
 
     <div class="px-0.5 sm:px-2 md:px-3">
     <!-- Message de notification -->
@@ -339,4 +52,296 @@
         </template>
     </div>
 </div>
+
+    <div class="flex items-center mbt-4 space-x-4">
+        <span class="text-sm font-medium mr-2 whitespace-nowrap">Suivi auto</span>
+        <button
+                @click="toggleLiveSync"
+                class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors"
+                :class="liveSyncEnabled ? 'bg-green-500' : 'bg-gray-400'"
+                type="button"
+                role="switch"
+                :aria-checked="liveSyncEnabled"
+                title="Active le scroll automatique vers le participant en cours">
+            <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
+                  :class="liveSyncEnabled ? 'translate-x-6' : 'translate-x-1'">
+            </span>
+        </button>
+    </div>
+
+</div>
+{% endblock %}
+
+
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('voteApp', () => ({
+                pseudo: '',
+                team: '',
+                userId: '',
+                scores: {},
+                performances: {},
+                message: '',
+                messageType: '',
+                isLoading: false,
+                currentContestantId: null,
+                liveSyncInterval: null,
+                liveSyncEnabled: false,
+
+                init() {
+                    // Charger la préférence de suivi automatique
+                    const liveSyncPref = localStorage.getItem('liveSyncEnabled');
+                    this.liveSyncEnabled = liveSyncPref === 'true';
+                    // Vérifier si l'utilisateur est connecté
+                    const userData = localStorage.getItem('eurovisionUser');
+                    if (!userData) {
+                        // Rediriger vers la page de connexion si non connecté
+                        window.location.href = '{{ path('app_home') }}';
+                        return;
+                    }
+
+                    const user = JSON.parse(userData);
+                    this.pseudo = user.pseudo;
+                    this.team = user.team;
+                    this.userId = user.userId || '';
+
+                    // Initialiser les performances
+                    this.performances = {{ performances|json_encode|raw }};
+
+                    // Récupérer les votes existants
+                    this.loadUserVotes();
+
+                    // Démarrer le live sync si activé
+                    if (this.liveSyncEnabled) {
+                        this.startLiveSync();
+                    }
+                },
+
+                async loadUserVotes() {
+                    this.isLoading = true;
+
+                    try {
+                        // Si on a un ID, on l'utilise en priorité
+                        const endpoint = this.userId
+                            ? `{{ path('api_user_votes') }}?userId=${encodeURIComponent(this.userId)}`
+                            : `{{ path('api_user_votes') }}?pseudo=${encodeURIComponent(this.pseudo)}`;
+
+                        const response = await fetch(endpoint);
+                        const data = await response.json();
+
+                        if (data.success) {
+                            // Mise à jour du pseudo si fourni par le serveur (toujours prendre la version du serveur)
+                            if (data.pseudo) {
+                                this.pseudo = data.pseudo;
+
+                                // Mettre à jour le localStorage
+                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
+                                userData.pseudo = this.pseudo;
+                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
+                            }
+
+                            // Mise à jour de l'équipe si fournie par le serveur (toujours prendre la version du serveur)
+                            if (data.team) {
+                                this.team = data.team;
+
+                                // Mettre à jour le localStorage
+                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
+                                userData.team = this.team;
+                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
+                            }
+
+                            // Récupération des scores
+                            if (data.votes && data.votes.scores) {
+                                this.scores = data.votes.scores;
+                            } else {
+                                // Initialiser un objet scores vide
+                                this.scores = {};
+                            }
+                        } else {
+                            // Initialiser un objet scores vide
+                            this.scores = {};
+
+                            // Si l'utilisateur a été supprimé
+                            if (data.userDeleted) {
+                                // Supprimer les données utilisateur du localStorage
+                                localStorage.removeItem('eurovisionUser');
+                                // Rediriger vers la page d'accueil
+                                window.location.href = '{{ path('app_home') }}';
+                                return;
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Erreur lors du chargement des votes:', error);
+                        this.showMessage('Erreur lors du chargement de vos votes', 'error');
+                    } finally {
+                        this.isLoading = false;
+                    }
+                },
+
+                setScore(countryCode, score) {
+                    this.scores[countryCode] = score;
+                    this.saveVote(countryCode, score);
+                },
+
+                getScore(countryCode) {
+                    return this.scores[countryCode] || 0;
+                },
+
+                isActive(countryCode, score) {
+                    return this.getScore(countryCode) === score;
+                },
+
+                async saveVote(countryCode, score) {
+                    // Sauvegarder localement d'abord
+                    localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
+
+                    try {
+                        const response = await fetch('{{ path('api_vote') }}', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                pseudo: this.pseudo,
+                                team: this.team,
+                                scores: { [countryCode]: score },
+                                userId: this.userId
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            this.showMessage(data.message || 'Erreur lors de l\'enregistrement du vote', 'error');
+
+                            // Si l'utilisateur a été supprimé
+                            if (data.userDeleted) {
+                                // Supprimer les données utilisateur du localStorage
+                                localStorage.removeItem('eurovisionUser');
+                                // Rediriger vers la page d'accueil après 2 secondes
+                                setTimeout(() => {
+                                    window.location.href = '{{ path('app_home') }}';
+                                }, 2000);
+                                return;
+                            }
+                        } else if (data.success) {
+                            // Mettre à jour l'ID utilisateur s'il a été généré ou modifié
+                            if (data.userId && (!this.userId || this.userId !== data.userId)) {
+                                this.userId = data.userId;
+
+                                // Mettre à jour le localStorage
+                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
+                                userData.userId = data.userId;
+                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
+                            }
+
+                            // Mettre à jour le pseudo si changé par l'admin (toujours prendre la version du serveur)
+                            if (data.pseudo) {
+                                this.pseudo = data.pseudo;
+
+                                // Mettre à jour le localStorage
+                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
+                                userData.pseudo = data.pseudo;
+                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
+                            }
+
+                            // Mettre à jour l'équipe si changée par l'admin (toujours prendre la version du serveur)
+                            if (data.team) {
+                                this.team = data.team;
+
+                                // Mettre à jour le localStorage
+                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
+                                userData.team = data.team;
+                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Erreur lors de l\'enregistrement du vote:', error);
+                        this.showMessage('Erreur lors de l\'enregistrement du vote', 'error');
+                    }
+                },
+
+                showMessage(message, type = 'info') {
+                    this.message = message;
+                    this.messageType = type;
+
+                    // Masquer le message après quelques secondes
+                    setTimeout(() => {
+                        this.message = '';
+                    }, 3000);
+                },
+
+                disconnectUser() {
+                    // Conserver les votes mais déconnecter l'utilisateur
+                    localStorage.removeItem('eurovisionUser');
+                    window.location.href = '{{ path('app_home') }}';
+                },
+
+                // Toggle du live sync
+                toggleLiveSync() {
+                    this.liveSyncEnabled = !this.liveSyncEnabled;
+                    localStorage.setItem('liveSyncEnabled', this.liveSyncEnabled);
+
+                    if (this.liveSyncEnabled) {
+                        this.startLiveSync();
+                    } else {
+                        this.stopLiveSync();
+                    }
+                },
+
+                // Live sync - démarre le polling pour suivre le participant courant
+                startLiveSync() {
+                    if (this.liveSyncInterval) {
+                        clearInterval(this.liveSyncInterval);
+                    }
+                    this.liveSyncInterval = setInterval(() => {
+                        this.checkCurrentContestant();
+                    }, 2500);
+                },
+
+                // Arrête le live sync
+                stopLiveSync() {
+                    if (this.liveSyncInterval) {
+                        clearInterval(this.liveSyncInterval);
+                        this.liveSyncInterval = null;
+                    }
+                },
+
+                // Vérifie si le participant courant a changé
+                async checkCurrentContestant() {
+                    try {
+                        const response = await fetch('{{ path('api_current_contestant') }}');
+                        const data = await response.json();
+
+                        if (data.success && data.contestantId !== this.currentContestantId) {
+                            this.currentContestantId = data.contestantId;
+
+                            if (data.contestantId) {
+                                this.scrollToContestant(data.contestantId);
+                            }
+                        }
+                    } catch (error) {
+                        console.error('Erreur lors de la vérification du participant courant:', error);
+                    }
+                },
+
+                // Scroll vers un participant spécifique
+                scrollToContestant(contestantId) {
+                    const card = document.querySelector(`[data-contestant-id="${contestantId}"]`);
+                    if (card) {
+                        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+                        // Effet visuel temporaire
+                        card.classList.add('ring-4', 'ring-indigo-500');
+                        setTimeout(() => {
+                            card.classList.remove('ring-4', 'ring-indigo-500');
+                        }, 2000);
+                    }
+                }
+            }));
+        });
+    </script>
 {% endblock %}

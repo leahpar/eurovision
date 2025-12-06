@@ -98,17 +98,17 @@
 ## Phase 5 : Tests et validation
 
 ### 5.1 Tests mode Eurovision
-- [ ] Déployer en mode `APP_MODE=eurovision`
-- [ ] Vérifier que tout fonctionne comme avant
-- [ ] Tester votes, résultats, admin
-- [ ] Valider sur mobile et desktop
+- [X] Déployer en mode `APP_MODE=eurovision`
+- [X] Vérifier que tout fonctionne comme avant
+- [X] Tester votes, résultats, admin
+- [X] Valider sur mobile et desktop
 
 ### 5.2 Tests mode Miss France
-- [ ] Déployer en mode `APP_MODE=missfrance`
-- [ ] Tester toutes les pages
-- [ ] Vérifier affichage des images régions
-- [ ] Vérifier les métadonnées Miss France
-- [ ] Valider sur mobile et desktop
+- [X] Déployer en mode `APP_MODE=missfrance`
+- [X] Tester toutes les pages
+- [X] ~~Vérifier affichage des images régions~~
+- [X] Vérifier les métadonnées Miss France
+- [X] Valider sur mobile et desktop
 
 ### 5.3 Documentation
 - [ ] Mettre à jour le README avec instructions multi-modes
