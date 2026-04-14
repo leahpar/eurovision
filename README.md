@@ -74,6 +74,16 @@ mkdir -p var/storage
 chmod -R 777 var/storage
 ```
 
+## Mode Eurovision vs Miss France
+
+L'application peut être configurée pour fonctionner en mode "Eurovision" ou "Miss France" via la variable d'environnement `APP_MODE`.
+```bash
+# .env.local
+APP_MODE=eurovision
+# ou 
+APP_MODE=missfrance
+```
+
 ## Démarrage
 
 1. Lancer le serveur de développement Symfony :
