@@ -15,6 +15,9 @@
                     <span class="text-white whitespace-nowrap">
                         <span x-text="pseudo"></span> | <span x-text="team"></span>
                     </span>
+                    <span x-show="syncStatus === 'pending'" class="text-xs bg-orange-400 text-white px-2 py-0.5 rounded-full whitespace-nowrap">À synchroniser</span>
+                    <span x-show="syncStatus === 'syncing'" class="text-xs bg-blue-400 text-white px-2 py-0.5 rounded-full whitespace-nowrap">Sync…</span>
+                    <span x-show="syncStatus === 'offline'" class="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full whitespace-nowrap">Hors ligne</span>
                 </div>
             </div>
         </div>
@@ -88,17 +91,19 @@
                 messageType: '',
                 isLoading: false,
                 currentContestantId: null,
-                liveSyncInterval: null,
+                liveSyncSource: null,
                 liveSyncEnabled: false,
+                syncStatus: 'synced', // 'synced' | 'pending' | 'syncing' | 'offline'
+                _syncTimer: null,
 
                 init() {
                     // Charger la préférence de suivi automatique
                     const liveSyncPref = localStorage.getItem('liveSyncEnabled');
                     this.liveSyncEnabled = liveSyncPref === 'true';
+
                     // Vérifier si l'utilisateur est connecté
                     const userData = localStorage.getItem('eurovisionUser');
                     if (!userData) {
-                        // Rediriger vers la page de connexion si non connecté
                         window.location.href = '{{ path('app_home') }}';
                         return;
                     }
@@ -111,20 +116,38 @@
                     // Initialiser les performances
                     this.performances = {{ performances|json_encode|raw }};
 
-                    // Récupérer les votes existants
-                    this.loadUserVotes();
+                    // Charger les votes locaux en priorité (affichage immédiat)
+                    const localVotes = localStorage.getItem('eurovisionVotes');
+                    const hasLocalVotes = !!localVotes;
+                    if (hasLocalVotes) {
+                        this.scores = JSON.parse(localVotes);
+                        this.syncStatus = 'pending';
+                    }
 
-                    // Démarrer le live sync si activé
+                    // Charger depuis le serveur :
+                    //   - si localStorage vide → source de vérité = serveur (cas iOS)
+                    //   - si localStorage plein → ne pas écraser, mais récupérer les infos utilisateur
+                    this.loadUserVotes(hasLocalVotes).then(() => {
+                        // Sync immédiate si des votes locaux attendent
+                        if (hasLocalVotes) {
+                            this.syncToServer();
+                        }
+                    });
+
+                    // Sync au retour de la connectivité
+                    window.addEventListener('online', () => this.syncToServer());
+                    window.addEventListener('offline', () => { this.syncStatus = 'offline'; });
+
+                    // Démarrer le live sync SSE si activé
                     if (this.liveSyncEnabled) {
                         this.startLiveSync();
                     }
                 },
 
-                async loadUserVotes() {
+                async loadUserVotes(hasLocalVotes = false) {
                     this.isLoading = true;
 
                     try {
-                        // Si on a un ID, on l'utilise en priorité
                         const endpoint = this.userId
                             ? `{{ path('api_user_votes') }}?userId=${encodeURIComponent(this.userId)}`
                             : `{{ path('api_user_votes') }}?pseudo=${encodeURIComponent(this.pseudo)}`;
@@ -133,49 +156,37 @@
                         const data = await response.json();
 
                         if (data.success) {
-                            // Mise à jour du pseudo si fourni par le serveur (toujours prendre la version du serveur)
+                            // Toujours mettre à jour les infos utilisateur depuis le serveur
                             if (data.pseudo) {
                                 this.pseudo = data.pseudo;
-
-                                // Mettre à jour le localStorage
                                 const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
                                 userData.pseudo = this.pseudo;
                                 localStorage.setItem('eurovisionUser', JSON.stringify(userData));
                             }
-
-                            // Mise à jour de l'équipe si fournie par le serveur (toujours prendre la version du serveur)
                             if (data.team) {
                                 this.team = data.team;
-
-                                // Mettre à jour le localStorage
                                 const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
                                 userData.team = this.team;
                                 localStorage.setItem('eurovisionUser', JSON.stringify(userData));
                             }
 
-                            // Récupération des scores
                             if (data.votes && data.votes.scores) {
-                                this.scores = data.votes.scores;
-                            } else {
-                                // Initialiser un objet scores vide
-                                this.scores = {};
+                                if (!hasLocalVotes) {
+                                    // Cas iOS : localStorage vidé → restaurer depuis le serveur
+                                    this.scores = data.votes.scores;
+                                    localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
+                                    this.syncStatus = 'synced';
+                                }
+                                // Si localStorage présent : garder les votes locaux (plus récents)
                             }
                         } else {
-                            // Initialiser un objet scores vide
-                            this.scores = {};
-
-                            // Si l'utilisateur a été supprimé
                             if (data.userDeleted) {
-                                // Supprimer les données utilisateur du localStorage
                                 localStorage.removeItem('eurovisionUser');
-                                // Rediriger vers la page d'accueil
                                 window.location.href = '{{ path('app_home') }}';
-                                return;
                             }
                         }
                     } catch (error) {
                         console.error('Erreur lors du chargement des votes:', error);
-                        this.showMessage('Erreur lors du chargement de vos votes', 'error');
                     } finally {
                         this.isLoading = false;
                     }
@@ -183,7 +194,11 @@
 
                 setScore(countryCode, score) {
                     this.scores[countryCode] = score;
-                    this.saveVote(countryCode, score);
+                    localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
+                    this.syncStatus = 'pending';
+                    // Sync différée : attend 2s après le dernier clic avant d'envoyer au serveur
+                    clearTimeout(this._syncTimer);
+                    this._syncTimer = setTimeout(() => this.syncToServer(), 2000);
                 },
 
                 getScore(countryCode) {
@@ -194,20 +209,25 @@
                     return this.getScore(countryCode) === score;
                 },
 
-                async saveVote(countryCode, score) {
-                    // Sauvegarder localement d'abord
-                    localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
+                async syncToServer() {
+                    if (this.syncStatus === 'syncing') return;
+                    if (Object.keys(this.scores).length === 0) return;
+
+                    if (!navigator.onLine) {
+                        this.syncStatus = 'offline';
+                        return;
+                    }
+
+                    this.syncStatus = 'syncing';
 
                     try {
                         const response = await fetch('{{ path('api_vote') }}', {
                             method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                            },
+                            headers: { 'Content-Type': 'application/json' },
                             body: JSON.stringify({
                                 pseudo: this.pseudo,
                                 team: this.team,
-                                scores: { [countryCode]: score },
+                                scores: this.scores,
                                 userId: this.userId
                             })
                         });
@@ -215,72 +235,53 @@
                         const data = await response.json();
 
                         if (!response.ok) {
-                            this.showMessage(data.message || 'Erreur lors de l\'enregistrement du vote', 'error');
-
-                            // Si l'utilisateur a été supprimé
+                            this.syncStatus = 'pending';
                             if (data.userDeleted) {
-                                // Supprimer les données utilisateur du localStorage
                                 localStorage.removeItem('eurovisionUser');
-                                // Rediriger vers la page d'accueil après 2 secondes
-                                setTimeout(() => {
-                                    window.location.href = '{{ path('app_home') }}';
-                                }, 2000);
-                                return;
+                                setTimeout(() => { window.location.href = '{{ path('app_home') }}'; }, 2000);
                             }
-                        } else if (data.success) {
-                            // Mettre à jour l'ID utilisateur s'il a été généré ou modifié
-                            if (data.userId && (!this.userId || this.userId !== data.userId)) {
-                                this.userId = data.userId;
+                            return;
+                        }
 
-                                // Mettre à jour le localStorage
+                        if (data.success) {
+                            this.syncStatus = 'synced';
+
+                            if (data.userId && this.userId !== data.userId) {
+                                this.userId = data.userId;
                                 const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
                                 userData.userId = data.userId;
                                 localStorage.setItem('eurovisionUser', JSON.stringify(userData));
                             }
-
-                            // Mettre à jour le pseudo si changé par l'admin (toujours prendre la version du serveur)
                             if (data.pseudo) {
                                 this.pseudo = data.pseudo;
-
-                                // Mettre à jour le localStorage
                                 const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
                                 userData.pseudo = data.pseudo;
                                 localStorage.setItem('eurovisionUser', JSON.stringify(userData));
                             }
-
-                            // Mettre à jour l'équipe si changée par l'admin (toujours prendre la version du serveur)
                             if (data.team) {
                                 this.team = data.team;
-
-                                // Mettre à jour le localStorage
                                 const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
                                 userData.team = data.team;
                                 localStorage.setItem('eurovisionUser', JSON.stringify(userData));
                             }
                         }
                     } catch (error) {
-                        console.error('Erreur lors de l\'enregistrement du vote:', error);
-                        this.showMessage('Erreur lors de l\'enregistrement du vote', 'error');
+                        this.syncStatus = navigator.onLine ? 'pending' : 'offline';
                     }
                 },
 
                 showMessage(message, type = 'info') {
                     this.message = message;
                     this.messageType = type;
-
-                    // Masquer le message après quelques secondes
-                    setTimeout(() => {
-                        this.message = '';
-                    }, 3000);
+                    setTimeout(() => { this.message = ''; }, 3000);
                 },
 
                 disconnectUser() {
-                    // Conserver les votes mais déconnecter l'utilisateur
                     localStorage.removeItem('eurovisionUser');
                     window.location.href = '{{ path('app_home') }}';
                 },
 
-                // Toggle du live sync
+                // Toggle du live sync SSE
                 toggleLiveSync() {
                     this.liveSyncEnabled = !this.liveSyncEnabled;
                     localStorage.setItem('liveSyncEnabled', this.liveSyncEnabled);
@@ -292,39 +293,35 @@
                     }
                 },
 
-                // Live sync - démarre le polling pour suivre le participant courant
+                // Démarre le suivi via SSE (une seule connexion longue durée)
                 startLiveSync() {
-                    if (this.liveSyncInterval) {
-                        clearInterval(this.liveSyncInterval);
+                    if (this.liveSyncSource) {
+                        this.liveSyncSource.close();
                     }
-                    this.liveSyncInterval = setInterval(() => {
-                        this.checkCurrentContestant();
-                    }, 2500);
-                },
+                    this.liveSyncSource = new EventSource('{{ path('api_sse_current_contestant') }}');
 
-                // Arrête le live sync
-                stopLiveSync() {
-                    if (this.liveSyncInterval) {
-                        clearInterval(this.liveSyncInterval);
-                        this.liveSyncInterval = null;
-                    }
-                },
+                    this.liveSyncSource.onmessage = (event) => {
+                        const data = JSON.parse(event.data);
+                        if (data.reconnect) return; // le navigateur reconnecte automatiquement
 
-                // Vérifie si le participant courant a changé
-                async checkCurrentContestant() {
-                    try {
-                        const response = await fetch('{{ path('api_current_contestant') }}');
-                        const data = await response.json();
-
-                        if (data.success && data.contestantId !== this.currentContestantId) {
-                            this.currentContestantId = data.contestantId;
-
-                            if (data.contestantId) {
-                                this.scrollToContestant(data.contestantId);
+                        if (data.id !== this.currentContestantId) {
+                            this.currentContestantId = data.id;
+                            if (data.id) {
+                                this.scrollToContestant(data.id);
                             }
                         }
-                    } catch (error) {
-                        console.error('Erreur lors de la vérification du participant courant:', error);
+                    };
+
+                    this.liveSyncSource.onerror = () => {
+                        // EventSource gère la reconnexion automatiquement, rien à faire
+                    };
+                },
+
+                // Ferme la connexion SSE
+                stopLiveSync() {
+                    if (this.liveSyncSource) {
+                        this.liveSyncSource.close();
+                        this.liveSyncSource = null;
                     }
                 },
 
@@ -333,8 +330,6 @@
                     const card = document.querySelector(`[data-contestant-id="${contestantId}"]`);
                     if (card) {
                         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-                        // Effet visuel temporaire
                         card.classList.add('ring-4', 'ring-indigo-500');
                         setTimeout(() => {
                             card.classList.remove('ring-4', 'ring-indigo-500');

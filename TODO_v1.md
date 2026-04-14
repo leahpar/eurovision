@@ -1,5 +1,7 @@
 # Tâches de développement
 
+[TERMINÉE]
+
 Les tâches sont regroupées par catégories pour faciliter la gestion du projet.
 En l'occurrence ici, le chapitre 1 contient 3 tâches distinctes.
 

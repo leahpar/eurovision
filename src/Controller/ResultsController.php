@@ -9,6 +9,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\Routing\Attribute\Route;
 
 class ResultsController extends AbstractController
@@ -257,5 +258,48 @@ class ResultsController extends AbstractController
                 'message' => 'Erreur: ' . $e->getMessage()
             ], 500);
         }
+    }
+
+    #[Route('/api/sse/current-contestant', name: 'api_sse_current_contestant', methods: ['GET'])]
+    public function sseCurrentContestant(LiveSyncService $liveSyncService): StreamedResponse
+    {
+        return new StreamedResponse(function () use ($liveSyncService): void {
+            // Libérer la session pour ne pas bloquer les autres requêtes
+            if (session_status() === PHP_SESSION_ACTIVE) {
+                session_write_close();
+            }
+
+            ignore_user_abort(true);
+            ob_implicit_flush(true);
+            while (ob_get_level() > 0) {
+                ob_end_flush();
+            }
+
+            // Sentinel pour forcer l'envoi de l'état initial à la connexion
+            $lastId = '--initial--';
+            $startTime = time();
+            $maxDuration = 25;
+
+            while (!connection_aborted() && (time() - $startTime) < $maxDuration) {
+                $currentId = $liveSyncService->getCurrentContestant();
+
+                if ($currentId !== $lastId) {
+                    echo 'data: ' . json_encode(['id' => $currentId]) . "\n\n";
+                    flush();
+                    $lastId = $currentId;
+                }
+
+                sleep(1);
+            }
+
+            // Signal de reconnexion : le navigateur rouvre automatiquement l'EventSource
+            echo 'data: ' . json_encode(['reconnect' => true]) . "\n\n";
+            flush();
+        }, 200, [
+            'Content-Type' => 'text/event-stream',
+            'Cache-Control' => 'no-cache',
+            'X-Accel-Buffering' => 'no',
+            'Connection' => 'keep-alive',
+        ]);
     }
 }

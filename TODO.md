@@ -1,5 +1,7 @@
 # Tâches de développement - Évolution multi-modes
 
+[TERMINÉE]
+
 ## Phase 1 : Préparation et infrastructure ✅ TERMINÉE
 
 ### 1.1 Configuration de base ✅
