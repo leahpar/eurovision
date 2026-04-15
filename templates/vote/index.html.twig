@@ -5,7 +5,7 @@
 {% block body %}
 <div x-data="voteApp" x-cloak>
     <!-- Header -->
-    <div class="fixed top-0 left-0 right-0 z-50 shadow-sm" style="background-color:#2200FF">
+    <div class="fixed top-0 left-0 right-0 z-50 shadow-sm" style="background-color:#0d0893">
         <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
             <h1 class="text-lg font-bold text-white">{{ edition }}</h1>
             <span class="text-sm text-blue-200 whitespace-nowrap" x-text="pseudo"></span>
@@ -45,7 +45,7 @@
 </div>
 
     <!-- Footer fixe -->
-    <div class="fixed bottom-0 left-0 right-0 shadow-lg z-50" style="background-color:#4C0A54">
+    <div class="fixed bottom-0 left-0 right-0 shadow-lg z-50" style="background-color:#79085d">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
             <span class="text-sm font-semibold text-purple-200" x-text="team"></span>
             <div class="flex items-center space-x-2">
@@ -118,7 +118,8 @@
                     const localVotes = localStorage.getItem('eurovisionVotes');
                     const hasLocalVotes = !!localVotes;
                     if (hasLocalVotes) {
-                        this.scores = JSON.parse(localVotes);
+                        const parsed = JSON.parse(localVotes);
+                        this.scores = Array.isArray(parsed) ? {} : parsed;
                         this.syncStatus = 'pending';
                     }
 
@@ -168,10 +169,11 @@
                                 localStorage.setItem('eurovisionUser', JSON.stringify(userData));
                             }
 
-                            if (data.votes && data.votes.scores) {
+                            if (data.votes && data.votes.scores !== undefined) {
                                 if (!hasLocalVotes) {
                                     // Cas iOS : localStorage vidé → restaurer depuis le serveur
-                                    this.scores = data.votes.scores;
+                                    const raw = data.votes.scores;
+                                    this.scores = Array.isArray(raw) ? {} : (raw || {});
                                     localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
                                     this.syncStatus = 'synced';
                                 }

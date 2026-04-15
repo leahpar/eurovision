@@ -120,7 +120,8 @@ class VoteService
         $validPerformances = array_keys($this->configService->getPerformances());
         foreach ($scores as $countryCode => $score) {
             if (!in_array($countryCode, $validPerformances, true)) {
-                throw new \InvalidArgumentException(sprintf('Le pays "%s" n\'est pas valide.', $countryCode));
+                unset($scores[$countryCode]);
+                continue;
             }
 
             // Score doit être un entier entre 0 et 10
@@ -1007,6 +1008,56 @@ class VoteService
         
         // Retourne le votant avec l'écart moyen le plus élevé
         return reset($voterDeviations);
+    }
+
+    /**
+     * Réinitialise tous les votes.
+     */
+    public function resetVotes(): bool
+    {
+        $this->votes = ['votes' => []];
+        return $this->saveVotes();
+    }
+
+    /**
+     * Supprime un utilisateur par son ID.
+     */
+    public function deleteUser(string $userId): bool
+    {
+        if ($this->votes === null) {
+            $this->loadVotes();
+        }
+
+        if (!isset($this->votes['votes'][$userId])) {
+            throw new \InvalidArgumentException(sprintf('Le joueur avec l\'ID "%s" n\'existe pas.', $userId));
+        }
+
+        unset($this->votes['votes'][$userId]);
+        return $this->saveVotes();
+    }
+
+    /**
+     * Met à jour le pseudo et l'équipe d'un utilisateur.
+     */
+    public function updateUser(string $userId, string $newPseudo, string $team): bool
+    {
+        if ($this->votes === null) {
+            $this->loadVotes();
+        }
+
+        if (!isset($this->votes['votes'][$userId])) {
+            throw new \InvalidArgumentException(sprintf('Le joueur avec l\'ID "%s" n\'existe pas.', $userId));
+        }
+
+        foreach ($this->votes['votes'] as $id => $data) {
+            if ($id !== $userId && isset($data['pseudo']) && $data['pseudo'] === $newPseudo) {
+                throw new \InvalidArgumentException(sprintf('Le pseudo "%s" est déjà utilisé par un autre joueur.', $newPseudo));
+            }
+        }
+
+        $this->votes['votes'][$userId]['pseudo'] = $newPseudo;
+        $this->votes['votes'][$userId]['team'] = $team;
+        return $this->saveVotes();
     }
 
     /**
