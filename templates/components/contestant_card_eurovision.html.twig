@@ -1,42 +1,33 @@
 {# Card pour un contestant Eurovision #}
-<div :class="{'bg-white': getScore(countryCode) > 0, 'bg-gray-100': getScore(countryCode) === 0}"
-    :data-contestant-id="countryCode"
-    class="overflow-hidden shadow rounded-lg hover:shadow-lg transition-all vote-card relative">
+<div :data-contestant-id="countryCode"
+    class="overflow-hidden shadow rounded-2xl hover:shadow-lg transition-all vote-card relative bg-black">
 
-    {# Photo du contestant #}
-    <template x-if="performance.metadata.photo">
-        <div class="w-full aspect-[3/4] overflow-hidden bg-gray-200">
-            <img :src="performance.metadata.photo"
-                 :alt="performance.name"
-                 class="w-full h-full object-cover object-top"
-                 loading="lazy">
-        </div>
-    </template>
-
-    <div class="px-2 py-4 sm:px-3 sm:py-4">
-        <div class="flex">
-            <span class="text-5xl mr-3 flex-shrink-0" x-text="performance.flag"></span>
-            <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between">
-                    <h3 class="text-lg leading-6 font-bold text-gray-900 truncate" x-text="performance.name"></h3>
-                    <span x-show="getScore(countryCode) === 0" class="inline-block ml-2 px-2 py-0.5 text-xs bg-yellow-100 text-yellow-800 rounded-full">
-                        Non noté
-                    </span>
+    <div class="relative w-full aspect-[3/5] overflow-hidden bg-gray-900">
+        <img :src="performance.metadata.photo"
+             :alt="performance.name"
+             class="w-full h-full object-cover object-top min-h-48"
+             loading="lazy">
+        {# Dégradé noir en bas #}
+        <div class="absolute inset-0" style="background:linear-gradient(to top, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.85) 15%, rgba(0,0,0,0.2) 35%, transparent 50%)"></div>
+        {# Infos superposées sur le dégradé #}
+        <div class="absolute bottom-0 left-0 right-0 px-4 pb-6">
+            <div class="flex items-end justify-between gap-2 mb-4">
+                <div class="min-w-0">
+                    <p class="text-2xl font-semibold text-white" x-text="performance.metadata.artist"></p>
+                    <p class="text-lg italic text-gray-300 truncate" x-text="performance.metadata.song"></p>
                 </div>
-                <p class="text-sm truncate">
-                    <span class="text-gray-500" x-text="performance.metadata.artist"></span> -
-                    <span class="font-medium text-gray-700" x-text="performance.metadata.song"></span>
-                </p>
+                <div class="text-right flex-shrink-0">
+                    <span class="text-7xl" x-text="performance.flag"></span>
+                    <h3 class="text-base text-white px-2" x-text="performance.name"></h3>
+                </div>
             </div>
-        </div>
-
-        <div class="mt-3">
-            <div class="grid grid-cols-10 gap-1">
+            {# Boutons de score #}
+            <div class="grid grid-cols-10 gap-0.5">
                 <template x-for="n in 10" :key="n">
                     <button
                         @click="setScore(countryCode, n)"
-                        :class="{'active': isActive(countryCode, n)}"
-                        class="score-button h-8 flex items-center justify-center border border-gray-300 rounded-md focus:outline-none hover:bg-gray-100">
+                        :class="isActive(countryCode, n) ? 'bg-white text-black font-bold' : 'bg-black bg-opacity-40 text-white border border-white border-opacity-30'"
+                        class="score-button h-8 flex items-center justify-center rounded-md focus:outline-none text-2xl">
                         <span x-text="n"></span>
                     </button>
                 </template>

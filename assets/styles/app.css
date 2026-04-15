@@ -15,6 +15,8 @@ body[data-mode="eurovision"] {
   --accent-color: #4F46E5;
   --accent-bg: #EEF2FF; /* indigo-50 */
   --accent-border: #C7D2FE; /* indigo-200 */
+
+  background: radial-gradient(120% 150% at 90% -3%,#20f,#000c54 22.49%,#010a41 33.26% 64.14%,#4c0a54 85.82%,#ff0178) 0 0/cover fixed;
 }
 
 /* Mode Miss France - Couleurs officielles */
@@ -32,23 +34,8 @@ body[data-mode="missfrance"] {
   --accent-color: #a29163; /* gold */
   --accent-bg: #d5c48f26; /* gold-light */
   --accent-border: #a29163; /* gold */
-}
 
-body {
   background-color: #F3F4F6;
-}
-
-/* Le style des couleurs de classement n'est plus utilisé */
-
-/* Animation */
-@keyframes pulse {
-  0% { opacity: 0.7; }
-  50% { opacity: 1; }
-  100% { opacity: 0.7; }
-}
-
-.animate-pulse {
-  animation: pulse 1.5s infinite;
 }
 
 /* Bouton de score */
@@ -68,67 +55,24 @@ body {
 }
 
 /* Override Tailwind colors with mode-specific colors */
-body[data-mode="eurovision"] .text-indigo-600,
-body[data-mode="eurovision"] .text-indigo-700,
-body[data-mode="missfrance"] .text-indigo-600,
-body[data-mode="missfrance"] .text-indigo-700 {
+[data-mode] .text-indigo-500,
+[data-mode] .text-indigo-600,
+[data-mode] .text-indigo-700,
+[data-mode] .text-indigo-800 {
   color: var(--accent-color) !important;
 }
 
-body[data-mode="eurovision"] .bg-indigo-600,
-body[data-mode="missfrance"] .bg-indigo-600 {
+[data-mode] .bg-indigo-600 {
   background-color: var(--accent-color) !important;
 }
 
-body[data-mode="eurovision"] .hover\:bg-indigo-700:hover,
-body[data-mode="missfrance"] .hover\:bg-indigo-700:hover {
+[data-mode] .hover\:bg-indigo-700:hover {
   background-color: var(--accent-color) !important;
   filter: brightness(0.9);
 }
 
-body[data-mode="eurovision"] .bg-indigo-100,
-body[data-mode="missfrance"] .bg-indigo-100 {
+[data-mode] .bg-indigo-100 {
   background-color: var(--accent-bg) !important;
-}
-
-body[data-mode="eurovision"] .text-indigo-800,
-body[data-mode="missfrance"] .text-indigo-800 {
-  color: var(--accent-color) !important;
-}
-
-body[data-mode="eurovision"] .text-indigo-500,
-body[data-mode="missfrance"] .text-indigo-500 {
-  color: var(--accent-color) !important;
-}
-
-/* Classes utilitaires pour les dégradés par mode */
-.bg-gradient-primary {
-  background: linear-gradient(to right, var(--primary-start), var(--primary-end));
-}
-
-.bg-gradient-primary-dark {
-  background: linear-gradient(to right, var(--primary-dark-start), var(--primary-dark-end));
-}
-
-.bg-accent {
-  background-color: var(--accent-bg);
-}
-
-.text-accent {
-  color: var(--accent-color);
-}
-
-.border-accent {
-  border-color: var(--accent-border);
-}
-
-.btn-primary {
-  background-color: var(--accent-color);
-  transition: all 0.2s ease;
-}
-
-.btn-primary:hover {
-  filter: brightness(0.9);
 }
 
 /* Pour Alpine JS */
