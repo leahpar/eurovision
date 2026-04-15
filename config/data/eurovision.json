@@ -1,5 +1,5 @@
 {
-  "edition": "Eurovision 2025",
+  "edition": "Eurovision 2026",
   "teams": [
     "Les Langlois",
     "Les Ribet",
@@ -12,296 +12,288 @@
       "name": "France",
       "flag": "🇫🇷",
       "metadata": {
-        "artist": "Louane",
-        "song": "Maman"
+        "artist": "Monroe",
+        "song": "Maman",
+        "photo": "/images/eurovision/2026/france.webp"
       }
     },
     "GER": {
       "name": "Germany",
       "flag": "🇩🇪",
       "metadata": {
-        "artist": "Abor & Tynna",
-        "song": "Baller"
+        "artist": "Sarah Engels",
+        "song": "Baller",
+        "photo": "/images/eurovision/2026/germany.webp"
       }
     },
     "ITA": {
       "name": "Italy",
       "flag": "🇮🇹",
       "metadata": {
-        "artist": "Lucio Corsi",
-        "song": "Volevo Essere Un Duro"
-      }
-    },
-    "ESP": {
-      "name": "Spain",
-      "flag": "🇪🇸",
-      "metadata": {
-        "artist": "Melody",
-        "song": "ESA DIVA"
+        "artist": "Sal Da Vinci",
+        "song": "Volevo Essere Un Duro",
+        "photo": "/images/eurovision/2026/italy.webp"
       }
     },
     "GBR": {
       "name": "United Kingdom",
       "flag": "🇬🇧",
       "metadata": {
-        "artist": "Remember Monday",
-        "song": "What The Hell Just Happened?"
+        "artist": "LOOK MUM NO COMPUTER",
+        "song": "What The Hell Just Happened?",
+        "photo": "/images/eurovision/2026/united_kingdom.webp"
       }
     },
     "CHE": {
       "name": "Switzerland",
       "flag": "🇨🇭",
       "metadata": {
-        "artist": "Zoë Më",
-        "song": "Voyage"
+        "artist": "Veronica Fusaro",
+        "song": "Voyage",
+        "photo": "/images/eurovision/2026/switzerland.webp"
       }
     },
     "SWE": {
       "name": "Sweden",
       "flag": "🇸🇪",
       "metadata": {
-        "artist": "KAJ",
-        "song": "Bara Bada Bastu"
-      }
-    },
-    "NLD": {
-      "name": "Netherlands",
-      "flag": "🇳🇱",
-      "metadata": {
-        "artist": "Claude",
-        "song": "C'est La Vie"
+        "artist": "FELICIA",
+        "song": "Bara Bada Bastu",
+        "photo": "/images/eurovision/2026/sweden.webp"
       }
     },
     "NOR": {
       "name": "Norway",
       "flag": "🇳🇴",
       "metadata": {
-        "artist": "Kyle Alessandro",
-        "song": "Lighter"
+        "artist": "JONAS LOVV",
+        "song": "Lighter",
+        "photo": "/images/eurovision/2026/norway.webp"
       }
     },
     "BEL": {
       "name": "Belgium",
       "flag": "🇧🇪",
       "metadata": {
-        "artist": "Red Sebastian",
-        "song": "Strobe Lights"
+        "artist": "ESSYLA",
+        "song": "Strobe Lights",
+        "photo": "/images/eurovision/2026/belgium.webp"
       }
     },
     "AZE": {
       "name": "Azerbaijan",
       "flag": "🇦🇿",
       "metadata": {
-        "artist": "Mamagama",
-        "song": "Run With U"
+        "artist": "JIVA",
+        "song": "Run With U",
+        "photo": "/images/eurovision/2026/azerbaijan.webp"
       }
     },
     "SMR": {
       "name": "San Marino",
       "flag": "🇸🇲",
       "metadata": {
-        "artist": "Gabry Ponte",
-        "song": "Tutta L'Italia"
+        "artist": "SENHIT",
+        "song": "Tutta L'Italia",
+        "photo": "/images/eurovision/2026/san_marino.webp"
       }
     },
     "ALB": {
       "name": "Albania",
       "flag": "🇦🇱",
       "metadata": {
-        "artist": "Shkodra Elektronike",
-        "song": "Zjerm"
+        "artist": "Alis",
+        "song": "Zjerm",
+        "photo": "/images/eurovision/2026/albania.webp"
       }
     },
     "HRV": {
       "name": "Croatia",
       "flag": "🇭🇷",
       "metadata": {
-        "artist": "Marko Bošnjak",
-        "song": "Poison Cake"
+        "artist": "LELEK",
+        "song": "Poison Cake",
+        "photo": "/images/eurovision/2026/croatia.webp"
       }
     },
     "CYP": {
       "name": "Cyprus",
       "flag": "🇨🇾",
       "metadata": {
-        "artist": "Theo Evan",
-        "song": "Shh"
+        "artist": "Antigoni",
+        "song": "Shh",
+        "photo": "/images/eurovision/2026/cyprus.webp"
       }
     },
     "PRT": {
       "name": "Portugal",
       "flag": "🇵🇹",
       "metadata": {
-        "artist": "NAPA",
-        "song": "Deslocado"
+        "artist": "Bandidos do Cante",
+        "song": "Deslocado",
+        "photo": "/images/eurovision/2026/portugal.webp"
       }
     },
     "AUS": {
       "name": "Australia",
       "flag": "🇦🇺",
       "metadata": {
-        "artist": "Go-Jo",
-        "song": "Milkshake Man"
+        "artist": "Delta Goodrem",
+        "song": "Milkshake Man",
+        "photo": "/images/eurovision/2026/australia.webp"
       }
     },
     "MNE": {
       "name": "Montenegro",
       "flag": "🇲🇪",
       "metadata": {
-        "artist": "Nina Žižić",
-        "song": "Dobrodošli"
-      }
-    },
-    "IRL": {
-      "name": "Ireland",
-      "flag": "🇮🇪",
-      "metadata": {
-        "artist": "EMMY",
-        "song": "Laika Party"
+        "artist": "Tamara Živković",
+        "song": "Dobrodošli",
+        "photo": "/images/eurovision/2026/montenegro.webp"
       }
     },
     "LVA": {
       "name": "Latvia",
       "flag": "🇱🇻",
       "metadata": {
-        "artist": "Tautumeitas",
-        "song": "Bur Man Laimi"
+        "artist": "Atvara",
+        "song": "Bur Man Laimi",
+        "photo": "/images/eurovision/2026/latvia.webp"
       }
     },
     "ARM": {
       "name": "Armenia",
       "flag": "🇦🇲",
       "metadata": {
-        "artist": "PARG",
-        "song": "SURVIVOR"
+        "artist": "SIMÓN",
+        "song": "SURVIVOR",
+        "photo": "/images/eurovision/2026/armenia.webp"
       }
     },
     "AUT": {
       "name": "Austria",
       "flag": "🇦🇹",
       "metadata": {
-        "artist": "JJ",
-        "song": "Wasted Love"
+        "artist": "COSMÓ",
+        "song": "Wasted Love",
+        "photo": "/images/eurovision/2026/austria.webp"
       }
     },
     "GRC": {
       "name": "Greece",
       "flag": "🇬🇷",
       "metadata": {
-        "artist": "Klavdia",
-        "song": "Asteromáta"
+        "artist": "Akylas",
+        "song": "Asteromáta",
+        "photo": "/images/eurovision/2026/greece.webp"
       }
     },
     "LTU": {
       "name": "Lithuania",
       "flag": "🇱🇹",
       "metadata": {
-        "artist": "Katarsis",
-        "song": "Tavo Akys"
+        "artist": "Lion Ceccah",
+        "song": "Tavo Akys",
+        "photo": "/images/eurovision/2026/lithuania.webp"
       }
     },
     "DNK": {
       "name": "Denmark",
       "flag": "🇩🇰",
       "metadata": {
-        "artist": "Sissal",
-        "song": "Hallucination"
-      }
-    },
-    "SVN": {
-      "name": "Slovenia",
-      "flag": "🇸🇮",
-      "metadata": {
-        "artist": "Klemen",
-        "song": "How Much Time Do We Have Left"
+        "artist": "Søren Torpegaard Lund",
+        "song": "Hallucination",
+        "photo": "/images/eurovision/2026/denmark.webp"
       }
     },
     "UKR": {
       "name": "Ukraine",
       "flag": "🇺🇦",
       "metadata": {
-        "artist": "Ziferblat",
-        "song": "Bird of Pray"
+        "artist": "LELÉKA",
+        "song": "Bird of Pray",
+        "photo": "/images/eurovision/2026/ukraine.webp"
       }
     },
     "FIN": {
       "name": "Finland",
       "flag": "🇫🇮",
       "metadata": {
-        "artist": "Erika Vikman",
-        "song": "ICH KOMME"
+        "artist": "Linda Lampenius x Pete Parkkonen",
+        "song": "ICH KOMME",
+        "photo": "/images/eurovision/2026/finland.webp"
       }
     },
     "ISR": {
       "name": "Israel",
       "flag": "🇮🇱",
       "metadata": {
-        "artist": "Yuval Raphael",
-        "song": "New Day Will Rise"
+        "artist": "Noam Bettan",
+        "song": "New Day Will Rise",
+        "photo": "/images/eurovision/2026/israel.webp"
       }
     },
     "LUX": {
       "name": "Luxembourg",
       "flag": "🇱🇺",
       "metadata": {
-        "artist": "Laura Thorn",
-        "song": "La Poupée Monte Le Son"
+        "artist": "Eva Marija",
+        "song": "La Poupée Monte Le Son",
+        "photo": "/images/eurovision/2026/luxembourg.webp"
       }
     },
     "MLT": {
       "name": "Malta",
       "flag": "🇲🇹",
       "metadata": {
-        "artist": "Miriana Conte",
-        "song": "SERVING"
+        "artist": "AIDAN",
+        "song": "SERVING",
+        "photo": "/images/eurovision/2026/malta.webp"
       }
     },
     "POL": {
       "name": "Poland",
       "flag": "🇵🇱",
       "metadata": {
-        "artist": "Justyna Steczkowska",
-        "song": "GAJA"
+        "artist": "ALICJA",
+        "song": "GAJA",
+        "photo": "/images/eurovision/2026/poland.webp"
       }
     },
     "SRB": {
       "name": "Serbia",
       "flag": "🇷🇸",
       "metadata": {
-        "artist": "Princ",
-        "song": "Mila"
-      }
-    },
-    "ISL": {
-      "name": "Iceland",
-      "flag": "🇮🇸",
-      "metadata": {
-        "artist": "VÆB",
-        "song": "RÓA"
+        "artist": "LAVINA",
+        "song": "Mila",
+        "photo": "/images/eurovision/2026/serbia.webp"
       }
     },
     "EST": {
       "name": "Estonia",
       "flag": "🇪🇪",
       "metadata": {
-        "artist": "Tommy Cash",
-        "song": "Espresso Macchiato"
+        "artist": "Vanilla Ninja",
+        "song": "Espresso Macchiato",
+        "photo": "/images/eurovision/2026/estonia.webp"
       }
     },
     "GEO": {
       "name": "Georgia",
       "flag": "🇬🇪",
       "metadata": {
-        "artist": "Mariam Shengelia",
-        "song": "Freedom"
+        "artist": "Bzikebi",
+        "song": "Freedom",
+        "photo": "/images/eurovision/2026/georgia.webp"
       }
     },
     "CZE": {
       "name": "Czech Republic",
       "flag": "🇨🇿",
       "metadata": {
-        "artist": "ADONXS",
-        "song": "Kiss Kiss Goodbye"
+        "artist": "Daniel Zizka",
+        "song": "Kiss Kiss Goodbye",
+        "photo": "/images/eurovision/2026/czech_republic.webp"
       }
     }
   }
