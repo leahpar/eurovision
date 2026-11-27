@@ -35,7 +35,7 @@ class AdminController extends AbstractController
         ]);
     }
 
-    #[Route('/api/admin/reset-votes', name: 'api_admin_reset_votes', methods: ['POST'])]
+    #[Route('/admin/api/reset-votes', name: 'api_admin_reset_votes', methods: ['POST'])]
     public function resetVotes(): JsonResponse
     {
         try {
@@ -60,7 +60,7 @@ class AdminController extends AbstractController
         }
     }
 
-    #[Route('/api/admin/update-player/{userId}', name: 'api_admin_update_player', methods: ['POST'])]
+    #[Route('/admin/api/update-player/{userId}', name: 'api_admin_update_player', methods: ['POST'])]
     public function updatePlayer(Request $request, string $userId): JsonResponse
     {
         try {
@@ -104,7 +104,7 @@ class AdminController extends AbstractController
         }
     }
 
-    #[Route('/api/admin/delete-player/{userId}', name: 'api_admin_delete_player', methods: ['DELETE'])]
+    #[Route('/admin/api/delete-player/{userId}', name: 'api_admin_delete_player', methods: ['DELETE'])]
     public function deletePlayer(string $userId): JsonResponse
     {
         try {

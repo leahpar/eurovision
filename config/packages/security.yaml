@@ -7,7 +7,7 @@ security:
         admin_users:
             memory:
                 users:
-                    admin: { password: 'eurovision2026', roles: ['ROLE_ADMIN'] }
+                    admin: { password: '%env(ADMIN_PASSWORD)%', roles: ['ROLE_ADMIN'] }
         users_in_memory: { memory: null }
     firewalls:
         dev:
