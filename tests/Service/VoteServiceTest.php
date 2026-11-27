@@ -289,6 +289,39 @@ class VoteServiceTest extends TestCase
         $this->createService($this->threeVoters())->updateUser('usr_1', 'Bob', 'Team Test 1');
     }
 
+    public function testConcurrentRequestsDoNotLoseVotes(): void
+    {
+        // Deux requêtes chargent les votes avant que l'une ou l'autre n'écrive
+        $requestA = $this->createService($this->threeVoters());
+        $requestB = $this->createService();
+        $requestA->getAllVotes();
+        $requestB->getAllVotes();
+
+        $requestA->saveUserVotes('Alice', 'Team Test 1', ['TST' => 1], 'usr_1');
+        $requestB->saveUserVotes('Bob', 'Team Test 2', ['TST' => 2], 'usr_2');
+        $requestA->saveUserVotes('David', 'Team Test 1', []);
+
+        $votes = $this->createService()->getAllVotes();
+        $this->assertCount(4, $votes);
+        $this->assertSame(1, $votes['usr_1']['scores']['TST']);
+        $this->assertSame(2, $votes['usr_2']['scores']['TST']);
+    }
+
+    public function testFailedUpdateDoesNotWriteAnything(): void
+    {
+        $service = $this->createService($this->threeVoters());
+        $before = file_get_contents($this->votesFilePath);
+
+        try {
+            $service->updateUser('usr_1', 'Bob', 'Team Test 1');
+            $this->fail('Une exception était attendue');
+        } catch (\InvalidArgumentException) {
+        }
+
+        $this->assertSame($before, file_get_contents($this->votesFilePath));
+        $this->assertSame([], glob($this->projectDir . '/var/storage/*.tmp'));
+    }
+
     public function testResetVotes(): void
     {
         $this->assertTrue($this->createService($this->threeVoters())->resetVotes());
