@@ -18,8 +18,8 @@ Il y a une page de résultats avec le classement des prestations.
 
 ## Language, Framework & tools
 
-- **PHP**: 8.2+
-- **Symfony**: 7.2+
+- **PHP**: 8.4+ (prod en 8.5)
+- **Symfony**: 7.4 (LTS)
 - **Javascript**: vanilla, ES6+
 
 ## Ressources utiles :
