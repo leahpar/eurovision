@@ -17,6 +17,13 @@ DirectoryIndex index.php
     Options -MultiViews
 </IfModule>
 
+# Suivi en direct : les clients doivent toujours revalider le fichier (réponse 304 si inchangé)
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/live/#">
+        Header set Cache-Control "no-cache"
+    </If>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     # This Option needs to be enabled for RewriteRule, otherwise it will show an error like
     # 'Options FollowSymLinks or SymLinksIfOwnerMatch is off which implies that RewriteRule directive is forbidden'
@@ -55,6 +62,9 @@ DirectoryIndex index.php
     #   following RewriteCond (best solution)
     RewriteCond %{ENV:REDIRECT_STATUS} =""
     RewriteRule ^index\.php(?:/(.*)|$) %{ENV:BASE}/$1 [R=308,L]
+
+    # Suivi en direct : jamais de passage par PHP, même si le fichier n'existe pas encore (404 Apache)
+    RewriteRule ^live/ - [L]
 
     # If the requested filename exists, simply serve it.
     # We only want to let Apache serve files and not directories.

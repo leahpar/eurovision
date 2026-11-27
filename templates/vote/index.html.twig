@@ -89,7 +89,8 @@
                 messageType: '',
                 isLoading: false,
                 currentContestantId: null,
-                liveSyncSource: null,
+                liveSyncTimer: null,
+                _onVisibilityChange: null,
                 liveSyncEnabled: false,
                 syncStatus: 'synced', // 'synced' | 'pending' | 'syncing' | 'offline'
                 _syncTimer: null,
@@ -137,7 +138,7 @@
                     window.addEventListener('online', () => this.syncToServer());
                     window.addEventListener('offline', () => { this.syncStatus = 'offline'; });
 
-                    // Démarrer le live sync SSE si activé
+                    // Démarrer le suivi automatique si activé
                     if (this.liveSyncEnabled) {
                         this.startLiveSync();
                     }
@@ -283,7 +284,7 @@
                     window.location.href = '{{ path('app_home') }}';
                 },
 
-                // Toggle du live sync SSE
+                // Toggle du suivi automatique
                 toggleLiveSync() {
                     this.liveSyncEnabled = !this.liveSyncEnabled;
                     localStorage.setItem('liveSyncEnabled', this.liveSyncEnabled);
@@ -295,35 +296,42 @@
                     }
                 },
 
-                // Démarre le suivi via SSE (une seule connexion longue durée)
+                // Démarre le suivi : relit chaque seconde un fichier statique servi par Apache
+                // (réponse 304 sans PHP tant que le participant ne change pas)
                 startLiveSync() {
-                    if (this.liveSyncSource) {
-                        this.liveSyncSource.close();
-                    }
-                    this.liveSyncSource = new EventSource('{{ path('api_sse_current_contestant') }}');
-
-                    this.liveSyncSource.onmessage = (event) => {
-                        const data = JSON.parse(event.data);
-                        if (data.reconnect) return; // le navigateur reconnecte automatiquement
-
-                        if (data.id !== this.currentContestantId) {
-                            this.currentContestantId = data.id;
-                            if (data.id) {
-                                this.scrollToContestant(data.id);
-                            }
-                        }
+                    this.stopLiveSync();
+                    this.currentContestantId = null; // le 1er relevé scrolle vers le participant en cours
+                    this._onVisibilityChange = () => {
+                        if (!document.hidden) this.pollLiveSync();
                     };
-
-                    this.liveSyncSource.onerror = () => {
-                        // EventSource gère la reconnexion automatiquement, rien à faire
-                    };
+                    document.addEventListener('visibilitychange', this._onVisibilityChange);
+                    this.pollLiveSync();
+                    this.liveSyncTimer = setInterval(() => this.pollLiveSync(), 1000);
                 },
 
-                // Ferme la connexion SSE
+                async pollLiveSync() {
+                    if (document.hidden) return; // onglet en arrière-plan : on ne fait rien
+                    try {
+                        // no-cache : le navigateur revalide (If-Modified-Since / If-None-Match) à chaque fois
+                        const response = await fetch('{{ asset('live/' ~ app_mode ~ '.json') }}', { cache: 'no-cache' });
+                        if (!response.ok) return; // 404 tant qu'aucun participant n'a été choisi
+                        const data = await response.json();
+
+                        if (data.id && data.id !== this.currentContestantId) {
+                            this.currentContestantId = data.id;
+                            this.scrollToContestant(data.id);
+                        }
+                    } catch (e) {
+                        // réseau indisponible : on réessaiera au prochain tour
+                    }
+                },
+
                 stopLiveSync() {
-                    if (this.liveSyncSource) {
-                        this.liveSyncSource.close();
-                        this.liveSyncSource = null;
+                    clearInterval(this.liveSyncTimer);
+                    this.liveSyncTimer = null;
+                    if (this._onVisibilityChange) {
+                        document.removeEventListener('visibilitychange', this._onVisibilityChange);
+                        this._onVisibilityChange = null;
                     }
                 },
 

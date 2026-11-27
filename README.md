@@ -153,6 +153,7 @@ php bin/console cache:clear --env=prod
 3. S'assurer des permissions en écriture :
 ```bash
 chmod -R 777 var/storage
+chmod 777 public/live   # suivi en direct : fichier écrit par PHP, servi directement par Apache
 ```
 
 ## PWA (Progressive Web App)
