@@ -44,6 +44,10 @@
         <script>
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
+                    // Page déjà contrôlée par un SW = il s'agira d'une mise à jour.
+                    // Sinon (1re visite), clients.claim() déclenche aussi controllerchange :
+                    // recharger effacerait la saisie en cours (pseudo sur la page de connexion).
+                    const hadController = !!navigator.serviceWorker.controller;
                     navigator.serviceWorker.register('/sw.js', { scope: '/' })
                         .then(registration => {
                             console.log('Service Worker enregistré');
@@ -53,7 +57,7 @@
                             
                             // Rafraîchir automatiquement la page quand un nouveau SW est activé
                             navigator.serviceWorker.addEventListener('controllerchange', () => {
-                                if (navigator.serviceWorker.controller) {
+                                if (hadController && navigator.serviceWorker.controller) {
                                     window.location.reload();
                                 }
                             });
