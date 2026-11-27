@@ -69,7 +69,7 @@ class ConnectionController extends AbstractController
     public function validateConnection(Request $request): JsonResponse
     {
         $data = json_decode($request->getContent(), true);
-        $pseudo = $data['pseudo'] ?? '';
+        $pseudo = trim((string) ($data['pseudo'] ?? ''));
         $team = $data['team'] ?? '';
         $userId = $data['userId'] ?? null; // Récupérer l'ID s'il est fourni
         

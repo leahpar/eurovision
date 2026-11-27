@@ -115,28 +115,27 @@
                     // Initialiser les performances
                     this.performances = {{ performances|json_encode|raw }};
 
-                    // Charger les votes locaux en priorité (affichage immédiat)
-                    const localVotes = localStorage.getItem('eurovisionVotes');
-                    const hasLocalVotes = !!localVotes;
-                    if (hasLocalVotes) {
-                        const parsed = JSON.parse(localVotes);
-                        this.scores = Array.isArray(parsed) ? {} : parsed;
-                        this.syncStatus = 'pending';
-                    }
+                    // Affichage immédiat (même hors ligne) : dernier état connu + notes pas encore envoyées.
+                    // Le serveur reste la référence : il est rechargé juste après.
+                    this.scores = { ...this.readStorage('eurovisionVotes'), ...this.readStorage('eurovisionPending') };
+                    this.syncStatus = this.hasPending() ? 'pending' : 'synced';
 
-                    // Charger depuis le serveur :
-                    //   - si localStorage vide → source de vérité = serveur (cas iOS)
-                    //   - si localStorage plein → ne pas écraser, mais récupérer les infos utilisateur
-                    this.loadUserVotes(hasLocalVotes).then(() => {
-                        // Sync immédiate si des votes locaux attendent
-                        if (hasLocalVotes) {
-                            this.syncToServer();
-                        }
-                    });
+                    this.loadUserVotes().then(() => this.syncToServer());
 
                     // Sync au retour de la connectivité
                     window.addEventListener('online', () => this.syncToServer());
                     window.addEventListener('offline', () => { this.syncStatus = 'offline'; });
+
+                    // iOS peut tuer l'appli en arrière-plan : on envoie tout de suite les notes en attente,
+                    // et au retour on recharge depuis le serveur (votes faits ailleurs : Safari ↔ PWA)
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.hidden) {
+                            this.flushPending();
+                        } else {
+                            this.loadUserVotes().then(() => this.syncToServer());
+                        }
+                    });
+                    window.addEventListener('pagehide', () => this.flushPending());
 
                     // Démarrer le suivi automatique si activé
                     if (this.liveSyncEnabled) {
@@ -144,7 +143,32 @@
                     }
                 },
 
-                async loadUserVotes(hasLocalVotes = false) {
+                readStorage(key) {
+                    try {
+                        const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+                        return (parsed && !Array.isArray(parsed)) ? parsed : {};
+                    } catch (e) {
+                        return {};
+                    }
+                },
+
+                hasPending() {
+                    return Object.keys(this.readStorage('eurovisionPending')).length > 0;
+                },
+
+                saveUser(changes) {
+                    const userData = { ...JSON.parse(localStorage.getItem('eurovisionUser') || '{}'), ...changes };
+                    localStorage.setItem('eurovisionUser', JSON.stringify(userData));
+                },
+
+                forgetUser() {
+                    localStorage.removeItem('eurovisionUser');
+                    localStorage.removeItem('eurovisionVotes');
+                    localStorage.removeItem('eurovisionPending');
+                },
+
+                // Recharge les votes depuis le serveur (référence) et réapplique les notes pas encore envoyées
+                async loadUserVotes() {
                     this.isLoading = true;
 
                     try {
@@ -152,40 +176,25 @@
                             ? `{{ path('api_user_votes') }}?userId=${encodeURIComponent(this.userId)}`
                             : `{{ path('api_user_votes') }}?pseudo=${encodeURIComponent(this.pseudo)}`;
 
-                        const response = await fetch(endpoint);
+                        const response = await fetch(endpoint, { cache: 'no-store' });
                         const data = await response.json();
 
                         if (data.success) {
                             // Toujours mettre à jour les infos utilisateur depuis le serveur
-                            if (data.pseudo) {
-                                this.pseudo = data.pseudo;
-                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                                userData.pseudo = this.pseudo;
-                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                            }
-                            if (data.team) {
-                                this.team = data.team;
-                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                                userData.team = this.team;
-                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                            }
+                            if (data.pseudo) this.pseudo = data.pseudo;
+                            if (data.team) this.team = data.team;
+                            this.saveUser({ pseudo: this.pseudo, team: this.team });
 
                             if (data.votes && data.votes.scores !== undefined) {
-                                if (!hasLocalVotes) {
-                                    // Cas iOS : localStorage vidé → restaurer depuis le serveur
-                                    const raw = data.votes.scores;
-                                    this.scores = Array.isArray(raw) ? {} : (raw || {});
-                                    localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
-                                    this.syncStatus = 'synced';
-                                }
-                                // Si localStorage présent : garder les votes locaux (plus récents)
+                                const raw = data.votes.scores;
+                                const serverScores = Array.isArray(raw) ? {} : (raw || {});
+                                localStorage.setItem('eurovisionVotes', JSON.stringify(serverScores));
+                                this.scores = { ...serverScores, ...this.readStorage('eurovisionPending') };
+                                this.syncStatus = this.hasPending() ? 'pending' : 'synced';
                             }
-                        } else {
-                            if (data.userDeleted) {
-                                localStorage.removeItem('eurovisionUser');
-                                localStorage.removeItem('eurovisionVotes');
-                                window.location.href = '{{ path('app_home') }}';
-                            }
+                        } else if (data.userDeleted) {
+                            this.forgetUser();
+                            window.location.href = '{{ path('app_home') }}';
                         }
                     } catch (error) {
                         console.error('Erreur lors du chargement des votes:', error);
@@ -196,7 +205,10 @@
 
                 setScore(countryCode, score) {
                     this.scores[countryCode] = score;
-                    localStorage.setItem('eurovisionVotes', JSON.stringify(this.scores));
+                    // Note en attente : conservée sur le téléphone jusqu'à confirmation du serveur
+                    const pending = this.readStorage('eurovisionPending');
+                    pending[countryCode] = score;
+                    localStorage.setItem('eurovisionPending', JSON.stringify(pending));
                     this.syncStatus = 'pending';
                     // Sync différée : attend 2s après le dernier clic avant d'envoyer au serveur
                     clearTimeout(this._syncTimer);
@@ -211,9 +223,15 @@
                     return this.getScore(countryCode) === score;
                 },
 
+                // Envoie uniquement les notes en attente
                 async syncToServer() {
                     if (this.syncStatus === 'syncing') return;
-                    if (Object.keys(this.scores).length === 0) return;
+
+                    const sent = this.readStorage('eurovisionPending');
+                    if (Object.keys(sent).length === 0) {
+                        this.syncStatus = 'synced';
+                        return;
+                    }
 
                     if (!navigator.onLine) {
                         this.syncStatus = 'offline';
@@ -226,12 +244,7 @@
                         const response = await fetch('{{ path('api_vote') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({
-                                pseudo: this.pseudo,
-                                team: this.team,
-                                scores: this.scores,
-                                userId: this.userId
-                            })
+                            body: JSON.stringify({ scores: sent, userId: this.userId })
                         });
 
                         const data = await response.json();
@@ -239,37 +252,57 @@
                         if (!response.ok) {
                             this.syncStatus = 'pending';
                             if (data.userDeleted) {
-                                localStorage.removeItem('eurovisionUser');
-                                localStorage.removeItem('eurovisionVotes');
+                                this.forgetUser();
                                 setTimeout(() => { window.location.href = '{{ path('app_home') }}'; }, 2000);
                             }
                             return;
                         }
 
                         if (data.success) {
-                            this.syncStatus = 'synced';
+                            // Retirer des notes en attente celles confirmées (sauf si modifiées entre-temps)
+                            const pending = this.readStorage('eurovisionPending');
+                            const confirmed = this.readStorage('eurovisionVotes');
+                            for (const [code, score] of Object.entries(sent)) {
+                                confirmed[code] = score;
+                                if (pending[code] === score) delete pending[code];
+                            }
+                            localStorage.setItem('eurovisionPending', JSON.stringify(pending));
+                            localStorage.setItem('eurovisionVotes', JSON.stringify(confirmed));
 
-                            if (data.userId && this.userId !== data.userId) {
-                                this.userId = data.userId;
-                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                                userData.userId = data.userId;
-                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                            }
-                            if (data.pseudo) {
-                                this.pseudo = data.pseudo;
-                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                                userData.pseudo = data.pseudo;
-                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
-                            }
-                            if (data.team) {
-                                this.team = data.team;
-                                const userData = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
-                                userData.team = data.team;
-                                localStorage.setItem('eurovisionUser', JSON.stringify(userData));
+                            if (data.userId && this.userId !== data.userId) this.userId = data.userId;
+                            if (data.pseudo) this.pseudo = data.pseudo;
+                            if (data.team) this.team = data.team;
+                            this.saveUser({ userId: this.userId, pseudo: this.pseudo, team: this.team });
+
+                            this.syncStatus = 'synced';
+                            // Des notes ont été ajoutées pendant l'envoi : on renvoie
+                            if (Object.keys(pending).length > 0) {
+                                this.syncStatus = 'pending';
+                                clearTimeout(this._syncTimer);
+                                this._syncTimer = setTimeout(() => this.syncToServer(), 500);
                             }
                         }
                     } catch (error) {
                         this.syncStatus = navigator.onLine ? 'pending' : 'offline';
+                    }
+                },
+
+                // Envoi immédiat quand l'appli passe en arrière-plan ou se ferme.
+                // keepalive : la requête part même si la page est détruite juste après.
+                // Les notes restent "en attente" : elles seront confirmées au prochain chargement.
+                flushPending() {
+                    const pending = this.readStorage('eurovisionPending');
+                    if (Object.keys(pending).length === 0 || !this.userId) return;
+                    clearTimeout(this._syncTimer);
+                    try {
+                        fetch('{{ path('api_vote') }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ scores: pending, userId: this.userId }),
+                            keepalive: true
+                        });
+                    } catch (e) {
+                        // tant pis : les notes restent en attente sur le téléphone
                     }
                 },
 

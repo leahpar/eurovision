@@ -151,6 +151,58 @@ class VoteServiceTest extends TestCase
         $this->assertCount(3, $this->createService()->getAllVotes());
     }
 
+    /**
+     * @dataProvider pseudoVariantsProvider
+     */
+    public function testReconnectWithPseudoVariantFindsSameAccount(string $typed): void
+    {
+        $result = $this->createService($this->threeVoters())->saveUserVotes($typed, 'Team Test 1', []);
+
+        $this->assertSame('usr_1', $result['userId']);
+        $votes = $this->createService()->getAllVotes();
+        $this->assertCount(3, $votes);
+        // Orthographe d'origine et votes conservés
+        $this->assertSame('Alice', $votes['usr_1']['pseudo']);
+        $this->assertSame(['TST' => 8, 'DUM' => 5], $votes['usr_1']['scores']);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function pseudoVariantsProvider(): iterable
+    {
+        yield ['alice'];
+        yield ['ALICE'];
+        yield [' Alice '];
+        yield ["Alice\n"];
+    }
+
+    public function testGetUserVotesIgnoresCase(): void
+    {
+        $this->assertNotNull($this->createService($this->threeVoters())->getUserVotes('chloé'));
+    }
+
+    public function testNewPseudoIsTrimmed(): void
+    {
+        $result = $this->createService()->saveUserVotes('  Jean   Paul ', 'Team Test 1', []);
+
+        $user = $this->createService()->getUserByUserId($result['userId']);
+        $this->assertNotNull($user);
+        $this->assertSame('Jean Paul', $user['userData']['pseudo']);
+    }
+
+    public function testBlankPseudoThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createService()->saveUserVotes('   ', 'Team Test 1', []);
+    }
+
+    public function testUpdateUserWithPseudoVariantOfAnotherPlayerThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createService($this->threeVoters())->updateUser('usr_1', 'BOB', 'Team Test 1');
+    }
+
     public function testPartialVoteUpdateKeepsOtherScores(): void
     {
         $this->createService($this->threeVoters())->saveUserVotes('Alice', 'Team Test 1', ['TST' => 10], 'usr_1');

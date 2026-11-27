@@ -56,7 +56,7 @@ class VoteService
         
         // Chercher l'utilisateur par pseudo
         foreach ($votes as $id => $userData) {
-            if (isset($userData['pseudo']) && $userData['pseudo'] === $pseudo) {
+            if (isset($userData['pseudo']) && self::normalizePseudo($userData['pseudo']) === self::normalizePseudo($pseudo)) {
                 // On a trouvé l'utilisateur
                 return $userData;
             }
@@ -86,6 +86,24 @@ class VoteService
     }
 
     /**
+     * Forme normalisée d'un pseudo pour les comparaisons : insensible à la casse et aux espaces.
+     * Sur iOS, le clavier met souvent une majuscule automatique : « marie » et « Marie » doivent
+     * retrouver le même compte quand un joueur se reconnecte (stockage vidé, Safari vs PWA…).
+     */
+    public static function normalizePseudo(string $pseudo): string
+    {
+        return mb_strtolower(self::cleanPseudo($pseudo));
+    }
+
+    /**
+     * Pseudo tel qu'enregistré : espaces superflus supprimés.
+     */
+    private static function cleanPseudo(string $pseudo): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $pseudo));
+    }
+
+    /**
      * Génère un ID unique pour un utilisateur.
      */
     private function generateUserId(): string
@@ -106,7 +124,8 @@ class VoteService
     public function saveUserVotes(string $pseudo, string $team, array $scores, ?string $userId = null): array
     {
         // Validation des données
-        if (empty($pseudo) || empty($team)) {
+        $pseudo = self::cleanPseudo($pseudo);
+        if ($pseudo === '' || empty($team)) {
             throw new \InvalidArgumentException('Le pseudo et l\'équipe sont obligatoires.');
         }
 
@@ -135,7 +154,7 @@ class VoteService
             // Recherche d'un utilisateur existant avec ce pseudo (permet de se reconnecter sans userId)
             $foundUserId = null;
             foreach ($this->votes['votes'] as $id => $data) {
-                if (isset($data['pseudo']) && $data['pseudo'] === $pseudo) {
+                if (isset($data['pseudo']) && self::normalizePseudo($data['pseudo']) === self::normalizePseudo($pseudo)) {
                     $foundUserId = $id;
                     break;
                 }
@@ -149,6 +168,11 @@ class VoteService
             // Scores existants : ceux de l'ID, à défaut ceux du pseudo
             $existing = $this->votes['votes'][$userId] ?? ($foundUserId !== null ? $this->votes['votes'][$foundUserId] : null);
             $existingScores = (isset($existing['scores']) && is_array($existing['scores'])) ? $existing['scores'] : [];
+
+            // Même pseudo à la casse près : on garde l'orthographe d'origine
+            if (isset($existing['pseudo']) && self::normalizePseudo($existing['pseudo']) === self::normalizePseudo($pseudo)) {
+                $pseudo = $existing['pseudo'];
+            }
 
             $this->votes['votes'][$userId] = [
                 'pseudo' => $pseudo,
@@ -1015,13 +1039,15 @@ class VoteService
      */
     public function updateUser(string $userId, string $newPseudo, string $team): bool
     {
+        $newPseudo = self::cleanPseudo($newPseudo);
+
         return $this->updateVotes(function () use ($userId, $newPseudo, $team): void {
             if (!isset($this->votes['votes'][$userId])) {
                 throw new \InvalidArgumentException(sprintf('Le joueur avec l\'ID "%s" n\'existe pas.', $userId));
             }
 
             foreach ($this->votes['votes'] as $id => $data) {
-                if ($id !== $userId && isset($data['pseudo']) && $data['pseudo'] === $newPseudo) {
+                if ($id !== $userId && isset($data['pseudo']) && self::normalizePseudo($data['pseudo']) === self::normalizePseudo($newPseudo)) {
                     throw new \InvalidArgumentException(sprintf('Le pseudo "%s" est déjà utilisé par un autre joueur.', $newPseudo));
                 }
             }

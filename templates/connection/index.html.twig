@@ -17,9 +17,14 @@
             init() {
                 // Vérifier d'abord si des données utilisateur sont passées depuis le serveur (reconnexion)
                 {% if userInfo is defined and userInfo %}
-                    this.pseudo = '{{ userInfo.userData.pseudo }}';
-                    this.team = '{{ userInfo.userData.team }}';
-                    this.userId = '{{ userInfo.userId }}';
+                    this.pseudo = '{{ userInfo.userData.pseudo|e('js') }}';
+                    this.team = '{{ userInfo.userData.team|e('js') }}';
+                    this.userId = '{{ userInfo.userId|e('js') }}';
+                    // Lien de reconnexion d'un autre compte : oublier les notes locales de l'ancien
+                    if (JSON.parse(localStorage.getItem('eurovisionUser') || '{}').userId !== this.userId) {
+                        localStorage.removeItem('eurovisionVotes');
+                        localStorage.removeItem('eurovisionPending');
+                    }
                     // Mettre à jour le localStorage
                     localStorage.setItem('eurovisionUser', JSON.stringify({
                         pseudo: this.pseudo,
@@ -69,6 +74,14 @@
                         return;
                     }
                     
+                    // Autre compte que celui stocké sur ce téléphone : oublier ses notes locales
+                    // (sinon elles seraient envoyées sous le nouveau compte)
+                    const previous = JSON.parse(localStorage.getItem('eurovisionUser') || '{}');
+                    if (previous.userId !== data.userId) {
+                        localStorage.removeItem('eurovisionVotes');
+                        localStorage.removeItem('eurovisionPending');
+                    }
+
                     // Sauvegarder dans localStorage avec l'ID utilisateur
                     const userToSave = {
                         pseudo: this.pseudo,
