@@ -223,7 +223,7 @@ class ResultsController extends AbstractController
         }
     }
 
-    #[Route('/api/set-current-contestant/{id}', name: 'api_set_current_contestant', methods: ['POST'])]
+    #[Route('/admin/api/set-current-contestant/{id}', name: 'api_set_current_contestant', methods: ['POST'])]
     public function setCurrentContestant(string $id): JsonResponse
     {
         if ($this->configService->getPerformance($id) === null) {

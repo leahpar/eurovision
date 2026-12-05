@@ -6,6 +6,9 @@ use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
+use Symfony\Component\String\UnicodeString;
+
+use function Symfony\Component\String\u;
 
 class VoteService
 {
@@ -86,13 +89,18 @@ class VoteService
     }
 
     /**
-     * Forme normalisée d'un pseudo pour les comparaisons : insensible à la casse et aux espaces.
+     * Forme normalisée d'un pseudo pour les comparaisons : insensible à la casse, aux accents et aux espaces.
      * Sur iOS, le clavier met souvent une majuscule automatique : « marie » et « Marie » doivent
      * retrouver le même compte quand un joueur se reconnecte (stockage vidé, Safari vs PWA…).
+     * Seuls les accents sont retirés (« Héloïse » = « heloise ») : les emojis sont conservés tels quels.
      */
     public static function normalizePseudo(string $pseudo): string
     {
-        return mb_strtolower(self::cleanPseudo($pseudo));
+        return u(self::cleanPseudo($pseudo))
+            ->normalize(UnicodeString::NFD)
+            ->replaceMatches('/\p{Mn}+/u', '')
+            ->lower()
+            ->toString();
     }
 
     /**
@@ -169,10 +177,14 @@ class VoteService
             $existing = $this->votes['votes'][$userId] ?? ($foundUserId !== null ? $this->votes['votes'][$foundUserId] : null);
             $existingScores = (isset($existing['scores']) && is_array($existing['scores'])) ? $existing['scores'] : [];
 
-            // Même pseudo à la casse près : on garde l'orthographe d'origine
+            // Même pseudo à la casse et aux accents près : on garde l'orthographe d'origine
             if (isset($existing['pseudo']) && self::normalizePseudo($existing['pseudo']) === self::normalizePseudo($pseudo)) {
                 $pseudo = $existing['pseudo'];
             }
+
+            // Compte existant : on garde son équipe (seul l'admin peut la changer),
+            // pour qu'un joueur qui se reconnecte en se trompant d'équipe ne change pas de camp
+            $team = isset($existing['team']) && is_string($existing['team']) && $existing['team'] !== '' ? $existing['team'] : $team;
 
             $this->votes['votes'][$userId] = [
                 'pseudo' => $pseudo,

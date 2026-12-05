@@ -76,7 +76,6 @@
                         <th class="py-2 px-4 border-b text-left">Pseudo</th>
                         <th class="py-2 px-4 border-b text-left">Équipe</th>
                         <th class="py-2 px-4 border-b text-left">Nombre de votes</th>
-                        <th class="py-2 px-4 border-b text-left">QR Code</th>
                         <th class="py-2 px-4 border-b text-left">Actions</th>
                     </tr>
                 </thead>
@@ -101,17 +100,6 @@
                                 </select>
                             </td>
                             <td class="py-2 px-4 border-b" x-text="Object.keys(userData.scores || {}).length"></td>
-                            <td class="py-2 px-4 border-b">
-                                <a :href="generateQRCodeURL(userId)" 
-                                   target="_blank" 
-                                   class="bg-indigo-500 hover:bg-indigo-600 text-white px-3 py-1 rounded text-sm inline-flex items-center"
-                                   title="Générer un QR code pour ce joueur">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                                    </svg>
-                                    QR Code
-                                </a>
-                            </td>
                             <td class="py-2 px-4 border-b">
                                 <button @click="confirmDeletePlayer(userId, userData.pseudo)" 
                                         class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm"
@@ -198,7 +186,7 @@
                     this.processing = true;
                     this.message = '';
                     
-                    fetch(`/admin/api/delete-player/${encodeURIComponent(userId)}`, {
+                    fetch('{{ path('api_admin_delete_player', {userId: '__ID__'}) }}'.replace('__ID__', encodeURIComponent(userId)), {
                         method: 'DELETE',
                         headers: {
                             'Accept': 'application/json'
@@ -245,7 +233,7 @@
                     this.processing = true;
                     this.message = '';
                     
-                    fetch(`/admin/api/update-player/${encodeURIComponent(userId)}`, {
+                    fetch('{{ path('api_admin_update_player', {userId: '__ID__'}) }}'.replace('__ID__', encodeURIComponent(userId)), {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -290,14 +278,6 @@
                     .finally(() => {
                         this.processing = false;
                     });
-                },
-                
-                generateQRCodeURL(userId) {
-                    // Construire l'URL de reconnexion complète
-                    const reconnectionUrl = `${this.baseUrl}/reconnexion/${encodeURIComponent(userId)}`;
-                    
-                    // Encoder cette URL pour l'utiliser dans le lien vers yaqrgen.com
-                    return `https://yaqrgen.com/qrcode.png?data=${encodeURIComponent(reconnectionUrl)}`;
                 },
                 
                 generateMainQRCodeURL() {

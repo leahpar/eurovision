@@ -182,6 +182,45 @@ class VoteServiceTest extends TestCase
         $this->assertNotNull($this->createService($this->threeVoters())->getUserVotes('chloé'));
     }
 
+    public function testReconnectIgnoresAccents(): void
+    {
+        $result = $this->createService($this->threeVoters())->saveUserVotes('CHLOE', 'Team Test 1', []);
+
+        $this->assertSame('usr_3', $result['userId']);
+        $votes = $this->createService()->getAllVotes();
+        $this->assertCount(3, $votes);
+        $this->assertSame('Chloé', $votes['usr_3']['pseudo']);
+    }
+
+    public function testDifferentEmojiPseudosAreDifferentAccounts(): void
+    {
+        $service = $this->createService();
+        $first = $service->saveUserVotes('🎤🎤', 'Team Test 1', []);
+        $second = $this->createService()->saveUserVotes('🎉🎉', 'Team Test 1', []);
+
+        $this->assertNotSame($first['userId'], $second['userId']);
+    }
+
+    public function testReconnectKeepsExistingTeam(): void
+    {
+        // Bob est en Team Test 2 : se reconnecter en choisissant Team Test 1 ne le fait pas changer de camp
+        $result = $this->createService($this->threeVoters())->saveUserVotes('bob', 'Team Test 1', []);
+
+        $user = $this->createService()->getUserByUserId($result['userId']);
+        $this->assertNotNull($user);
+        $this->assertSame('usr_2', $result['userId']);
+        $this->assertSame('Team Test 2', $user['userData']['team']);
+    }
+
+    public function testAdminCanStillChangeTeam(): void
+    {
+        $this->createService($this->threeVoters())->updateUser('usr_2', 'Bob', 'Team Test 1');
+
+        $user = $this->createService()->getUserByUserId('usr_2');
+        $this->assertNotNull($user);
+        $this->assertSame('Team Test 1', $user['userData']['team']);
+    }
+
     public function testNewPseudoIsTrimmed(): void
     {
         $result = $this->createService()->saveUserVotes('  Jean   Paul ', 'Team Test 1', []);

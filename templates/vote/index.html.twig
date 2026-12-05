@@ -313,7 +313,9 @@
                 },
 
                 disconnectUser() {
-                    localStorage.removeItem('eurovisionUser');
+                    // Envoyer les notes pas encore parties avant d'oublier le compte sur ce téléphone
+                    this.flushPending();
+                    this.forgetUser();
                     window.location.href = '{{ path('app_home') }}';
                 },
 
