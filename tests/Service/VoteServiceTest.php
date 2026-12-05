@@ -5,310 +5,379 @@ namespace App\Tests\Service;
 use App\Service\ConfigService;
 use App\Service\VoteService;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\Filesystem\Filesystem;
 
 class VoteServiceTest extends TestCase
 {
-    private \PHPUnit\Framework\MockObject\MockObject $parameterBagMock;
-    private \PHPUnit\Framework\MockObject\MockObject $filesystemMock;
-    private \PHPUnit\Framework\MockObject\MockObject $configServiceMock;
-    private VoteService $voteService;
+    private string $projectDir;
     private string $votesFilePath;
-    /** @var array<string, array<string, string>> */
-    private array $testPerformances;
-    /** @var array<int, string> */
-    private array $testTeams;
+    private Filesystem $filesystem;
 
     protected function setUp(): void
     {
-        $this->votesFilePath = sys_get_temp_dir() . '/votes-test.json';
-        
-        // Données de test
-        $this->testTeams = [
-            'Team Test 1',
-            'Team Test 2'
-        ];
-        
-        $this->testPerformances = [
-            'TST' => [
-                'name' => 'Test Country',
-                'artist' => 'Test Artist',
-                'song' => 'Test Song',
-                'flag' => '🏁'
+        $this->filesystem = new Filesystem();
+        $this->projectDir = sys_get_temp_dir() . '/vote-service-test-' . bin2hex(random_bytes(4));
+        $this->filesystem->mkdir([$this->projectDir . '/config/data', $this->projectDir . '/var/storage']);
+        $this->votesFilePath = $this->projectDir . '/var/storage/votes_test.json';
+
+        file_put_contents($this->projectDir . '/config/data/test.json', json_encode([
+            'edition' => 'Test Edition',
+            'teams' => ['Team Test 1', 'Team Test 2'],
+            'performances' => [
+                'TST' => [
+                    'name' => 'Test Country',
+                    'flagType' => 'emoji',
+                    'flag' => '🏁',
+                    'metadata' => ['artist' => 'Test Artist', 'song' => 'Test Song'],
+                ],
+                'DUM' => [
+                    'name' => 'Dummy Country',
+                    'flagType' => 'emoji',
+                    'flag' => '🏴',
+                    'metadata' => ['artist' => 'Dummy Artist', 'song' => 'Dummy Song'],
+                ],
             ],
-            'DUM' => [
-                'name' => 'Dummy Country',
-                'artist' => 'Dummy Artist',
-                'song' => 'Dummy Song',
-                'flag' => '🏴'
-            ]
-        ];
-        
-        // Créer le fichier de test initial
-        $initialData = [
-            'votes' => [
-                'user1' => [
-                    'team' => 'Team Test 1',
-                    'scores' => [
-                        'TST' => 8,
-                        'DUM' => 5
-                    ]
-                ]
-            ]
-        ];
-        file_put_contents($this->votesFilePath, json_encode($initialData));
-        
-        // Mocks
-        $this->parameterBagMock = $this->createMock(ParameterBagInterface::class);
-        $this->parameterBagMock->method('get')
-            ->with('kernel.project_dir')
-            ->willReturn(sys_get_temp_dir());
-            
-        $this->filesystemMock = $this->createMock(Filesystem::class);
-        $this->filesystemMock->method('exists')
-            ->willReturn(true);
-            
-        $this->configServiceMock = $this->createMock(ConfigService::class);
-        $this->configServiceMock->method('getTeams')
-            ->willReturn($this->testTeams);
-        $this->configServiceMock->method('getPerformances')
-            ->willReturn($this->testPerformances);
-            
-        // Création du service à tester avec des dépendances mockées
-        $this->voteService = new VoteService($this->parameterBagMock, $this->filesystemMock, $this->configServiceMock);
-        
-        // Modification du chemin du fichier de votes pour le test
-        $reflectionClass = new \ReflectionClass(VoteService::class);
-        $reflectionProperty = $reflectionClass->getProperty('votesFilePath');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->voteService, $this->votesFilePath);
-        
-        // Forcer le rechargement des votes
-        $reflectionProperty = $reflectionClass->getProperty('votes');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->voteService, null);
+        ]));
     }
-    
+
     protected function tearDown(): void
     {
-        if (file_exists($this->votesFilePath)) {
-            unlink($this->votesFilePath);
-        }
+        $this->filesystem->remove($this->projectDir);
     }
-    
+
+    /**
+     * Crée un nouveau service (équivalent d'une nouvelle requête HTTP).
+     *
+     * @param array<string, array{pseudo: string, team: string, scores: array<string, int>}>|null $votes
+     */
+    private function createService(?array $votes = null): VoteService
+    {
+        if ($votes !== null) {
+            file_put_contents($this->votesFilePath, json_encode(['votes' => $votes]));
+        }
+
+        $parameterBag = new ParameterBag([
+            'app.mode' => 'test',
+            'kernel.project_dir' => $this->projectDir,
+        ]);
+
+        return new VoteService(
+            $parameterBag,
+            $this->filesystem,
+            new ConfigService($parameterBag, $this->filesystem)
+        );
+    }
+
+    /**
+     * @return array<string, array{pseudo: string, team: string, scores: array<string, int>}>
+     */
+    private function threeVoters(): array
+    {
+        return [
+            'usr_1' => ['pseudo' => 'Alice', 'team' => 'Team Test 1', 'scores' => ['TST' => 8, 'DUM' => 5]],
+            'usr_2' => ['pseudo' => 'Bob', 'team' => 'Team Test 2', 'scores' => ['TST' => 6, 'DUM' => 9]],
+            'usr_3' => ['pseudo' => 'Chloé', 'team' => 'Team Test 1', 'scores' => ['TST' => 10, 'DUM' => 3]],
+        ];
+    }
+
+    public function testNoVotesFileMeansNoVotes(): void
+    {
+        $this->assertSame([], $this->createService()->getAllVotes());
+    }
+
     public function testGetAllVotes(): void
     {
-        $votes = $this->voteService->getAllVotes();
-        
-        $this->assertIsArray($votes);
-        $this->assertArrayHasKey('user1', $votes);
-        $this->assertEquals('Team Test 1', $votes['user1']['team']);
-        $this->assertEquals(8, $votes['user1']['scores']['TST']);
+        $votes = $this->createService($this->threeVoters())->getAllVotes();
+
+        $this->assertCount(3, $votes);
+        $this->assertSame('Alice', $votes['usr_1']['pseudo']);
+        $this->assertSame(8, $votes['usr_1']['scores']['TST']);
     }
-    
-    public function testGetUserVotes(): void
+
+    public function testGetUserVotesByPseudo(): void
     {
-        $userVotes = $this->voteService->getUserVotes('user1');
-        
-        $this->assertIsArray($userVotes);
-        $this->assertEquals('Team Test 1', $userVotes['team']);
-        $this->assertEquals(8, $userVotes['scores']['TST']);
-        
-        // Test utilisateur inexistant
-        $nonExistentUser = $this->voteService->getUserVotes('nonexistentuser');
-        $this->assertNull($nonExistentUser);
+        $service = $this->createService($this->threeVoters());
+
+        $userVotes = $service->getUserVotes('Bob');
+        $this->assertNotNull($userVotes);
+        $this->assertSame('Team Test 2', $userVotes['team']);
+
+        $this->assertNull($service->getUserVotes('Inconnu'));
     }
-    
-    public function testSaveUserVotes(): void
+
+    public function testGetUserByUserId(): void
     {
-        // Paramètres de test
-        $pseudo = 'testUser';
-        $team = 'Team Test 2';
-        $scores = [
-            'TST' => 9,
-            'DUM' => 7
-        ];
-        
-        // Appel de la méthode à tester
-        $result = $this->voteService->saveUserVotes($pseudo, $team, $scores);
-        
-        // Vérification du résultat
-        $this->assertTrue($result);
-        
-        // Vérification que les votes ont été enregistrés
-        $savedVotes = $this->voteService->getUserVotes($pseudo);
-        $this->assertNotNull($savedVotes);
-        $this->assertEquals($team, $savedVotes['team']);
-        $this->assertEquals($scores, $savedVotes['scores']);
+        $service = $this->createService($this->threeVoters());
+
+        $user = $service->getUserByUserId('usr_3');
+        $this->assertNotNull($user);
+        $this->assertSame('usr_3', $user['userId']);
+        $this->assertSame('Chloé', $user['userData']['pseudo']);
+
+        $this->assertNull($service->getUserByUserId('usr_inconnu'));
     }
-    
-    public function testSaveUserVotesWithInvalidData(): void
+
+    public function testSaveUserVotesCreatesUserWithGeneratedId(): void
     {
-        // Test avec pseudo vide
+        $result = $this->createService()->saveUserVotes('Alice', 'Team Test 2', ['TST' => 9, 'DUM' => 7]);
+
+        $this->assertTrue($result['success']);
+        $this->assertStringStartsWith('usr_', $result['userId']);
+
+        // Relecture depuis le disque avec un nouveau service
+        $saved = $this->createService()->getUserByUserId($result['userId']);
+        $this->assertNotNull($saved);
+        $this->assertSame('Alice', $saved['userData']['pseudo']);
+        $this->assertSame('Team Test 2', $saved['userData']['team']);
+        $this->assertSame(['TST' => 9, 'DUM' => 7], $saved['userData']['scores']);
+    }
+
+    public function testSaveUserVotesWithoutScoresCreatesProfile(): void
+    {
+        // Utilisé à la connexion pour obtenir un userId
+        $result = $this->createService()->saveUserVotes('Alice', 'Team Test 1', []);
+
+        $saved = $this->createService()->getUserByUserId($result['userId']);
+        $this->assertNotNull($saved);
+        $this->assertSame([], $saved['userData']['scores']);
+    }
+
+    public function testSaveUserVotesReusesIdOfExistingPseudo(): void
+    {
+        $result = $this->createService($this->threeVoters())->saveUserVotes('Alice', 'Team Test 1', ['TST' => 1]);
+
+        $this->assertSame('usr_1', $result['userId']);
+        $this->assertCount(3, $this->createService()->getAllVotes());
+    }
+
+    /**
+     * @dataProvider pseudoVariantsProvider
+     */
+    public function testReconnectWithPseudoVariantFindsSameAccount(string $typed): void
+    {
+        $result = $this->createService($this->threeVoters())->saveUserVotes($typed, 'Team Test 1', []);
+
+        $this->assertSame('usr_1', $result['userId']);
+        $votes = $this->createService()->getAllVotes();
+        $this->assertCount(3, $votes);
+        // Orthographe d'origine et votes conservés
+        $this->assertSame('Alice', $votes['usr_1']['pseudo']);
+        $this->assertSame(['TST' => 8, 'DUM' => 5], $votes['usr_1']['scores']);
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function pseudoVariantsProvider(): iterable
+    {
+        yield ['alice'];
+        yield ['ALICE'];
+        yield [' Alice '];
+        yield ["Alice\n"];
+    }
+
+    public function testGetUserVotesIgnoresCase(): void
+    {
+        $this->assertNotNull($this->createService($this->threeVoters())->getUserVotes('chloé'));
+    }
+
+    public function testNewPseudoIsTrimmed(): void
+    {
+        $result = $this->createService()->saveUserVotes('  Jean   Paul ', 'Team Test 1', []);
+
+        $user = $this->createService()->getUserByUserId($result['userId']);
+        $this->assertNotNull($user);
+        $this->assertSame('Jean Paul', $user['userData']['pseudo']);
+    }
+
+    public function testBlankPseudoThrows(): void
+    {
         $this->expectException(\InvalidArgumentException::class);
-        $this->voteService->saveUserVotes('', 'Team Test 1', ['TST' => 8]);
+        $this->createService()->saveUserVotes('   ', 'Team Test 1', []);
     }
-    
-    public function testSaveUserVotesWithInvalidTeam(): void
+
+    public function testUpdateUserWithPseudoVariantOfAnotherPlayerThrows(): void
     {
-        // Test avec équipe invalide
         $this->expectException(\InvalidArgumentException::class);
-        $this->voteService->saveUserVotes('user2', 'Invalid Team', ['TST' => 8]);
+        $this->createService($this->threeVoters())->updateUser('usr_1', 'BOB', 'Team Test 1');
     }
-    
-    public function testSaveUserVotesWithInvalidCountry(): void
+
+    public function testPartialVoteUpdateKeepsOtherScores(): void
     {
-        // Test avec pays invalide
-        $this->expectException(\InvalidArgumentException::class);
-        $this->voteService->saveUserVotes('user2', 'Team Test 1', ['XXX' => 8]);
+        $this->createService($this->threeVoters())->saveUserVotes('Alice', 'Team Test 1', ['TST' => 10], 'usr_1');
+
+        $saved = $this->createService()->getUserByUserId('usr_1');
+        $this->assertNotNull($saved);
+        $this->assertSame(10, $saved['userData']['scores']['TST']);
+        $this->assertSame(5, $saved['userData']['scores']['DUM']);
     }
-    
-    public function testSaveUserVotesWithInvalidScore(): void
+
+    public function testSaveUserVotesWithEmptyPseudoThrows(): void
     {
-        // Test avec score invalide (trop élevé)
         $this->expectException(\InvalidArgumentException::class);
-        $this->voteService->saveUserVotes('user2', 'Team Test 1', ['TST' => 11]);
+        $this->createService()->saveUserVotes('', 'Team Test 1', ['TST' => 8]);
     }
-    
+
+    public function testSaveUserVotesWithInvalidTeamThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createService()->saveUserVotes('Alice', 'Invalid Team', ['TST' => 8]);
+    }
+
+    public function testSaveUserVotesIgnoresUnknownPerformances(): void
+    {
+        $result = $this->createService()->saveUserVotes('Alice', 'Team Test 1', ['XXX' => 8, 'TST' => 4]);
+
+        $saved = $this->createService()->getUserByUserId($result['userId']);
+        $this->assertNotNull($saved);
+        $this->assertSame(['TST' => 4], $saved['userData']['scores']);
+    }
+
+    /**
+     * @dataProvider outOfRangeScoreProvider
+     */
+    public function testSaveUserVotesWithOutOfRangeScoreThrows(int $score): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createService()->saveUserVotes('Alice', 'Team Test 1', ['TST' => $score]);
+    }
+
+    /**
+     * @return iterable<array{int}>
+     */
+    public static function outOfRangeScoreProvider(): iterable
+    {
+        yield [-1];
+        yield [11];
+    }
+
     public function testCalculateRanking(): void
     {
-        // Préparation des données supplémentaires
-        $initialData = [
-            'votes' => [
-                'user1' => [
-                    'team' => 'Team Test 1',
-                    'scores' => [
-                        'TST' => 8,
-                        'DUM' => 5
-                    ]
-                ],
-                'user2' => [
-                    'team' => 'Team Test 2',
-                    'scores' => [
-                        'TST' => 6,
-                        'DUM' => 9
-                    ]
-                ]
-            ]
-        ];
-        file_put_contents($this->votesFilePath, json_encode($initialData));
-        
-        // Forcer le rechargement des votes
-        $reflectionClass = new \ReflectionClass(VoteService::class);
-        $reflectionProperty = $reflectionClass->getProperty('votes');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->voteService, null);
-        
-        // Appel de la méthode à tester
-        $ranking = $this->voteService->calculateRanking();
-        
-        // Vérifications
-        $this->assertIsArray($ranking);
+        $ranking = $this->createService($this->threeVoters())->calculateRanking();
+
         $this->assertCount(2, $ranking);
-        
-        // Vérification de l'ordre (par score moyen décroissant)
-        $keys = array_keys($ranking);
-        
-        // TST doit avoir une moyenne de 7 (8+6)/2
-        $this->assertEqualsWithDelta(7.0, $ranking['TST']['averageScore'], 0.01);
-        $this->assertEquals(2, $ranking['TST']['totalVotes']);
-        
-        // DUM doit avoir une moyenne de 7 (5+9)/2
-        $this->assertEqualsWithDelta(7.0, $ranking['DUM']['averageScore'], 0.01);
-        $this->assertEquals(2, $ranking['DUM']['totalVotes']);
+        // TST : (8+6+10)/3 = 8 ; DUM : (5+9+3)/3 ≈ 5.67
+        $this->assertSame(['TST', 'DUM'], array_keys($ranking));
+        $this->assertEqualsWithDelta(8.0, $ranking['TST']['averageScore'], 0.01);
+        $this->assertSame(3, $ranking['TST']['totalVotes']);
+        $this->assertEqualsWithDelta(17 / 3, $ranking['DUM']['averageScore'], 0.01);
+        $this->assertSame('Test Artist', $ranking['TST']['artist']);
+        $this->assertSame('Test Song', $ranking['TST']['song']);
     }
-    
+
+    public function testCalculateRankingWithoutVotes(): void
+    {
+        $ranking = $this->createService()->calculateRanking();
+
+        $this->assertCount(2, $ranking);
+        $this->assertSame(0, $ranking['TST']['totalVotes']);
+    }
+
     public function testGetTeamRanking(): void
     {
-        // Préparation des données supplémentaires
-        $initialData = [
-            'votes' => [
-                'user1' => [
-                    'team' => 'Team Test 1',
-                    'scores' => [
-                        'TST' => 8,
-                        'DUM' => 5
-                    ]
-                ],
-                'user2' => [
-                    'team' => 'Team Test 2',
-                    'scores' => [
-                        'TST' => 6,
-                        'DUM' => 9
-                    ]
-                ],
-                'user3' => [
-                    'team' => 'Team Test 1',
-                    'scores' => [
-                        'TST' => 10,
-                        'DUM' => 3
-                    ]
-                ]
-            ]
-        ];
-        file_put_contents($this->votesFilePath, json_encode($initialData));
-        
-        // Forcer le rechargement des votes
-        $reflectionClass = new \ReflectionClass(VoteService::class);
-        $reflectionProperty = $reflectionClass->getProperty('votes');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->voteService, null);
-        
-        // Appel de la méthode à tester pour Team Test 1
-        $teamRanking = $this->voteService->getTeamRanking('Team Test 1');
-        
-        // Vérifications
-        $this->assertIsArray($teamRanking);
-        
-        // TST doit avoir une moyenne de 9 (8+10)/2 pour Team Test 1
-        $this->assertEqualsWithDelta(9.0, $teamRanking['TST']['averageScore'], 0.01);
-        $this->assertEquals(2, $teamRanking['TST']['totalVotes']);
-        
-        // DUM doit avoir une moyenne de 4 (5+3)/2 pour Team Test 1
-        $this->assertEqualsWithDelta(4.0, $teamRanking['DUM']['averageScore'], 0.01);
-        $this->assertEquals(2, $teamRanking['DUM']['totalVotes']);
+        $ranking = $this->createService($this->threeVoters())->getTeamRanking('Team Test 1');
+
+        // Team Test 1 = Alice + Chloé
+        $this->assertEqualsWithDelta(9.0, $ranking['TST']['averageScore'], 0.01);
+        $this->assertSame(2, $ranking['TST']['totalVotes']);
+        $this->assertEqualsWithDelta(4.0, $ranking['DUM']['averageScore'], 0.01);
+        $this->assertSame(2, $ranking['DUM']['totalVotes']);
     }
-    
-    public function testPartialVoteUpdate(): void
+
+    public function testHarshestAndGenerousVoters(): void
     {
-        // Configurer les données initiales
-        $initialData = [
-            'votes' => [
-                'testUser' => [
-                    'team' => 'Team Test 1',
-                    'scores' => [
-                        'TST' => 8,
-                        'DUM' => 5
-                    ]
-                ]
-            ]
-        ];
-        file_put_contents($this->votesFilePath, json_encode($initialData));
-        
-        // Forcer le rechargement des votes
-        $reflectionClass = new \ReflectionClass(VoteService::class);
-        $reflectionProperty = $reflectionClass->getProperty('votes');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->voteService, null);
-        
-        // Update seulement un pays (TST)
-        $partialScores = [
-            'TST' => 10
-        ];
-        
-        // Sauvegarder les votes partiels
-        $result = $this->voteService->saveUserVotes('testUser', 'Team Test 1', $partialScores);
-        $this->assertTrue($result);
-        
-        // Vérifier que les deux pays sont toujours présents
-        $savedVotes = $this->voteService->getUserVotes('testUser');
-        $this->assertNotNull($savedVotes);
-        
-        // TST a été mis à jour
-        $this->assertEquals(10, $savedVotes['scores']['TST']);
-        
-        // DUM a été conservé
-        $this->assertEquals(5, $savedVotes['scores']['DUM']);
+        $service = $this->createService($this->threeVoters());
+
+        // Moyennes : Alice 6.5, Bob 7.5, Chloé 6.5 → Bob le plus généreux
+        $generous = $service->getGenerousVoter();
+        $this->assertNotNull($generous);
+        $this->assertSame('Bob', $generous['pseudo']);
+
+        $harshest = $service->getHarshestVoter('Team Test 2');
+        $this->assertNotNull($harshest);
+        $this->assertSame('Bob', $harshest['pseudo']);
+    }
+
+    public function testFunStatsWithoutVotesReturnNull(): void
+    {
+        $service = $this->createService();
+
+        $this->assertNull($service->getHarshestVoter());
+        $this->assertNull($service->getGenerousVoter());
+        $this->assertNull($service->getMostDivisiveCountry());
+        $this->assertNull($service->getMostConsensualCountry());
+    }
+
+    public function testDeleteUser(): void
+    {
+        $this->assertTrue($this->createService($this->threeVoters())->deleteUser('usr_2'));
+
+        $votes = $this->createService()->getAllVotes();
+        $this->assertArrayNotHasKey('usr_2', $votes);
+        $this->assertCount(2, $votes);
+    }
+
+    public function testDeleteUnknownUserThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createService($this->threeVoters())->deleteUser('usr_inconnu');
+    }
+
+    public function testUpdateUser(): void
+    {
+        $this->assertTrue($this->createService($this->threeVoters())->updateUser('usr_1', 'Alicia', 'Team Test 2'));
+
+        $user = $this->createService()->getUserByUserId('usr_1');
+        $this->assertNotNull($user);
+        $this->assertSame('Alicia', $user['userData']['pseudo']);
+        $this->assertSame('Team Test 2', $user['userData']['team']);
+        $this->assertSame(['TST' => 8, 'DUM' => 5], $user['userData']['scores']);
+    }
+
+    public function testUpdateUserWithTakenPseudoThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->createService($this->threeVoters())->updateUser('usr_1', 'Bob', 'Team Test 1');
+    }
+
+    public function testConcurrentRequestsDoNotLoseVotes(): void
+    {
+        // Deux requêtes chargent les votes avant que l'une ou l'autre n'écrive
+        $requestA = $this->createService($this->threeVoters());
+        $requestB = $this->createService();
+        $requestA->getAllVotes();
+        $requestB->getAllVotes();
+
+        $requestA->saveUserVotes('Alice', 'Team Test 1', ['TST' => 1], 'usr_1');
+        $requestB->saveUserVotes('Bob', 'Team Test 2', ['TST' => 2], 'usr_2');
+        $requestA->saveUserVotes('David', 'Team Test 1', []);
+
+        $votes = $this->createService()->getAllVotes();
+        $this->assertCount(4, $votes);
+        $this->assertSame(1, $votes['usr_1']['scores']['TST']);
+        $this->assertSame(2, $votes['usr_2']['scores']['TST']);
+    }
+
+    public function testFailedUpdateDoesNotWriteAnything(): void
+    {
+        $service = $this->createService($this->threeVoters());
+        $before = file_get_contents($this->votesFilePath);
+
+        try {
+            $service->updateUser('usr_1', 'Bob', 'Team Test 1');
+            $this->fail('Une exception était attendue');
+        } catch (\InvalidArgumentException) {
+        }
+
+        $this->assertSame($before, file_get_contents($this->votesFilePath));
+        $this->assertSame([], glob($this->projectDir . '/var/storage/*.tmp'));
+    }
+
+    public function testResetVotes(): void
+    {
+        $this->assertTrue($this->createService($this->threeVoters())->resetVotes());
+
+        $this->assertSame([], $this->createService()->getAllVotes());
     }
 }

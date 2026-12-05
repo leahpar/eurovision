@@ -2,20 +2,26 @@
 
 namespace App\Service;
 
-use Symfony\Contracts\Cache\CacheInterface;
-use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
- * Service pour gérer la synchronisation en direct des clients sur un participant spécifique.
+ * Synchronisation en direct des clients sur le participant en cours.
+ *
+ * Le participant courant est écrit dans un fichier statique public (public/live/{mode}.json)
+ * que les téléphones relisent chaque seconde. Apache le sert directement (304 si inchangé),
+ * sans démarrer PHP : aucun processus php-fpm n'est monopolisé, contrairement au SSE.
  */
 class LiveSyncService
 {
-    private const CACHE_KEY = 'current_contestant_id';
-    private const CACHE_TTL = 3600; // 1 heure
+    private string $liveFilePath;
 
     public function __construct(
-        private readonly CacheInterface $cache
+        private readonly ParameterBagInterface $parameterBag,
+        private readonly Filesystem $filesystem
     ) {
+        // Un fichier par mode : les deux modes partagent le même dossier public (sous-domaines)
+        $this->liveFilePath = $this->parameterBag->get('kernel.project_dir') . '/public/live/' . $this->parameterBag->get('app.mode') . '.json';
     }
 
     /**
@@ -23,11 +29,7 @@ class LiveSyncService
      */
     public function setCurrentContestant(string $contestantId): void
     {
-        $this->cache->delete(self::CACHE_KEY);
-        $this->cache->get(self::CACHE_KEY, function (ItemInterface $item) use ($contestantId) {
-            $item->expiresAfter(self::CACHE_TTL);
-            return $contestantId;
-        });
+        $this->write($contestantId);
     }
 
     /**
@@ -35,14 +37,13 @@ class LiveSyncService
      */
     public function getCurrentContestant(): ?string
     {
-        try {
-            return $this->cache->get(self::CACHE_KEY, function (ItemInterface $item) {
-                $item->expiresAfter(self::CACHE_TTL);
-                return null;
-            });
-        } catch (\Exception $e) {
+        if (!$this->filesystem->exists($this->liveFilePath)) {
             return null;
         }
+
+        $data = json_decode((string) file_get_contents($this->liveFilePath), true);
+
+        return is_array($data) && is_string($data['id'] ?? null) ? $data['id'] : null;
     }
 
     /**
@@ -50,6 +51,14 @@ class LiveSyncService
      */
     public function clearCurrentContestant(): void
     {
-        $this->cache->delete(self::CACHE_KEY);
+        $this->write(null);
+    }
+
+    /**
+     * Écriture atomique (fichier temporaire + rename) : un client ne lit jamais un fichier à moitié écrit.
+     */
+    private function write(?string $contestantId): void
+    {
+        $this->filesystem->dumpFile($this->liveFilePath, (string) json_encode(['id' => $contestantId]));
     }
 }

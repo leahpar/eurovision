@@ -151,7 +151,7 @@
                     this.processing = true;
                     this.message = '';
                     
-                    fetch('/api/admin/reset-votes', {
+                    fetch('{{ path('api_admin_reset_votes') }}', {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',
@@ -198,7 +198,7 @@
                     this.processing = true;
                     this.message = '';
                     
-                    fetch(`/api/admin/delete-player/${encodeURIComponent(userId)}`, {
+                    fetch(`/admin/api/delete-player/${encodeURIComponent(userId)}`, {
                         method: 'DELETE',
                         headers: {
                             'Accept': 'application/json'
@@ -245,7 +245,7 @@
                     this.processing = true;
                     this.message = '';
                     
-                    fetch(`/api/admin/update-player/${encodeURIComponent(userId)}`, {
+                    fetch(`/admin/api/update-player/${encodeURIComponent(userId)}`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/json',

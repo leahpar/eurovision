@@ -4,191 +4,148 @@ namespace App\Tests\Service;
 
 use App\Service\ConfigService;
 use PHPUnit\Framework\TestCase;
-use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
 use Symfony\Component\Filesystem\Filesystem;
 
 class ConfigServiceTest extends TestCase
 {
-    private \PHPUnit\Framework\MockObject\MockObject $parameterBagMock;
-    private \PHPUnit\Framework\MockObject\MockObject $filesystemMock;
-    private ConfigService $configService;
-    private string $configFilePath;
-    /** @var array{eurovision: array{edition: string, teams: list<string>, performances: array<string, array{name: string, artist: string, song: string, flag: string}>}} */
-    private array $testConfigData;
+    private string $projectDir;
+    private Filesystem $filesystem;
+
+    /** @var array<string, mixed> */
+    private array $testConfigData = [
+        'edition' => 'Test Edition',
+        'teams' => ['Team Test 1', 'Team Test 2'],
+        'performances' => [
+            'TST' => [
+                'name' => 'Test Country',
+                'flagType' => 'emoji',
+                'flag' => '🏁',
+                'metadata' => ['artist' => 'Test Artist', 'song' => 'Test Song'],
+            ],
+        ],
+    ];
 
     protected function setUp(): void
     {
-        $this->configFilePath = sys_get_temp_dir() . '/eurovision-test.json';
-        
-        // Données de test
-        $this->testConfigData = [
-            'eurovision' => [
-                'edition' => 'Eurovision Test Edition',
-                'teams' => [
-                    'Team Test 1',
-                    'Team Test 2'
-                ],
-                'performances' => [
-                    'TST' => [
-                        'name' => 'Test Country',
-                        'artist' => 'Test Artist',
-                        'song' => 'Test Song',
-                        'flag' => '🏁'
-                    ]
-                ]
-            ]
-        ];
-        
-        // Créer le fichier de test
-        file_put_contents($this->configFilePath, json_encode($this->testConfigData));
-        
-        // Mocks
-        $this->parameterBagMock = $this->createMock(ParameterBagInterface::class);
-        $this->parameterBagMock->method('get')
-            ->with('kernel.project_dir')
-            ->willReturn(sys_get_temp_dir());
-            
-        $this->filesystemMock = $this->createMock(Filesystem::class);
-        $this->filesystemMock->method('exists')
-            ->willReturn(true);
-            
-        // Création du service à tester avec des dépendances mockées
-        $this->configService = new ConfigService($this->parameterBagMock, $this->filesystemMock);
-        
-        // Modification du chemin du fichier de configuration pour le test
-        $reflectionClass = new \ReflectionClass(ConfigService::class);
-        $reflectionProperty = $reflectionClass->getProperty('configFilePath');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->configService, $this->configFilePath);
+        $this->filesystem = new Filesystem();
+        $this->projectDir = sys_get_temp_dir() . '/config-service-test-' . bin2hex(random_bytes(4));
+        $this->filesystem->mkdir($this->projectDir . '/config/data');
     }
-    
+
     protected function tearDown(): void
     {
-        if (file_exists($this->configFilePath)) {
-            unlink($this->configFilePath);
-        }
+        $this->filesystem->remove($this->projectDir);
     }
-    
+
+    /**
+     * @param array<string, mixed>|string|null $data Contenu du fichier (null = pas de fichier)
+     */
+    private function createService(array|string|null $data, string $mode = 'test'): ConfigService
+    {
+        if ($data !== null) {
+            $content = is_string($data) ? $data : json_encode($data);
+            file_put_contents($this->projectDir . '/config/data/' . $mode . '.json', $content);
+        }
+
+        $parameterBag = new ParameterBag([
+            'app.mode' => $mode,
+            'kernel.project_dir' => $this->projectDir,
+        ]);
+
+        return new ConfigService($parameterBag, $this->filesystem);
+    }
+
+    public function testLoadsFileMatchingAppMode(): void
+    {
+        file_put_contents($this->projectDir . '/config/data/other.json', json_encode(['edition' => 'Other']));
+        $service = $this->createService($this->testConfigData);
+
+        $this->assertSame('Test Edition', $service->getEdition());
+    }
+
     public function testGetConfig(): void
     {
-        $config = $this->configService->getConfig();
-        
-        $this->assertIsArray($config);
-        $this->assertArrayHasKey('eurovision', $config);
-        $this->assertEquals($this->testConfigData, $config);
+        $this->assertSame($this->testConfigData, $this->createService($this->testConfigData)->getConfig());
     }
-    
-    public function testGetEdition(): void
-    {
-        $edition = $this->configService->getEdition();
-        
-        $this->assertEquals('Eurovision Test Edition', $edition);
-    }
-    
+
     public function testGetTeams(): void
     {
-        $teams = $this->configService->getTeams();
-        
-        $this->assertIsArray($teams);
-        $this->assertCount(2, $teams);
-        $this->assertEquals(['Team Test 1', 'Team Test 2'], $teams);
+        $this->assertSame(['Team Test 1', 'Team Test 2'], $this->createService($this->testConfigData)->getTeams());
     }
-    
+
     public function testGetPerformances(): void
     {
-        $performances = $this->configService->getPerformances();
-        
-        $this->assertIsArray($performances);
-        $this->assertArrayHasKey('TST', $performances);
-        $this->assertEquals($this->testConfigData['eurovision']['performances'], $performances);
+        $this->assertSame(
+            $this->testConfigData['performances'],
+            $this->createService($this->testConfigData)->getPerformances()
+        );
     }
-    
+
     public function testGetPerformance(): void
     {
-        $performance = $this->configService->getPerformance('TST');
-        
-        $this->assertIsArray($performance);
-        $this->assertArrayHasKey('name', $performance);
-        $this->assertEquals('Test Country', $performance['name']);
-        $this->assertEquals('Test Artist', $performance['artist']);
-        $this->assertEquals('Test Song', $performance['song']);
-        $this->assertEquals('🏁', $performance['flag']);
-        
-        // Test avec un code pays inexistant
-        $nonExistentPerformance = $this->configService->getPerformance('XXX');
-        $this->assertNull($nonExistentPerformance);
+        $service = $this->createService($this->testConfigData);
+
+        $performance = $service->getPerformance('TST');
+        $this->assertNotNull($performance);
+        $this->assertSame('Test Country', $performance['name']);
+        $this->assertSame('Test Artist', $performance['metadata']['artist']);
+
+        $this->assertNull($service->getPerformance('XXX'));
     }
-    
-    public function testGetPerformancesWithEmptyData(): void
+
+    public function testMissingTeamsAndPerformancesReturnEmptyArrays(): void
     {
-        // Créer un fichier de configuration sans performances
-        $emptyConfigData = [
-            'eurovision' => [
-                'edition' => 'Eurovision Test Edition',
-                'teams' => ['Team Test 1']
-            ]
-        ];
-        
-        file_put_contents($this->configFilePath, json_encode($emptyConfigData));
-        
-        // Réinitialiser la configuration en cache
-        $reflectionClass = new \ReflectionClass(ConfigService::class);
-        $reflectionProperty = $reflectionClass->getProperty('config');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->configService, null);
-        
-        $performances = $this->configService->getPerformances();
-        $this->assertIsArray($performances);
-        $this->assertEmpty($performances);
+        $service = $this->createService(['edition' => 'Test Edition']);
+
+        $this->assertSame([], $service->getTeams());
+        $this->assertSame([], $service->getPerformances());
     }
-    
-    public function testGetTeamsWithEmptyData(): void
+
+    public function testMissingFileThrows(): void
     {
-        // Créer un fichier de configuration sans équipes
-        $emptyConfigData = [
-            'eurovision' => [
-                'edition' => 'Eurovision Test Edition'
-            ]
-        ];
-        
-        file_put_contents($this->configFilePath, json_encode($emptyConfigData));
-        
-        // Réinitialiser la configuration en cache
-        $reflectionClass = new \ReflectionClass(ConfigService::class);
-        $reflectionProperty = $reflectionClass->getProperty('config');
-        $reflectionProperty->setAccessible(true);
-        $reflectionProperty->setValue($this->configService, null);
-        
-        $teams = $this->configService->getTeams();
-        $this->assertIsArray($teams);
-        $this->assertEmpty($teams);
+        $this->expectException(\RuntimeException::class);
+        $this->createService(null)->getConfig();
     }
-    
-    public function testConfigTypeConsistency(): void
+
+    public function testInvalidJsonThrows(): void
     {
-        $config = $this->configService->getConfig();
-        
-        // Vérifier que la structure correspond à la déclaration de type
-        $this->assertIsArray($config);
-        $this->assertArrayHasKey('eurovision', $config);
-        $this->assertIsArray($config['eurovision']);
-        $this->assertArrayHasKey('edition', $config['eurovision']);
-        $this->assertIsString($config['eurovision']['edition']);
-        $this->assertArrayHasKey('teams', $config['eurovision']);
-        $this->assertIsArray($config['eurovision']['teams']);
-        $this->assertArrayHasKey('performances', $config['eurovision']);
-        $this->assertIsArray($config['eurovision']['performances']);
-        
-        // Vérifier une performance
-        $performance = $config['eurovision']['performances']['TST'];
-        $this->assertIsArray($performance);
-        $this->assertArrayHasKey('name', $performance);
-        $this->assertIsString($performance['name']);
-        $this->assertArrayHasKey('artist', $performance);
-        $this->assertIsString($performance['artist']);
-        $this->assertArrayHasKey('song', $performance);
-        $this->assertIsString($performance['song']);
-        $this->assertArrayHasKey('flag', $performance);
-        $this->assertIsString($performance['flag']);
+        $this->expectException(\RuntimeException::class);
+        $this->createService('{not json')->getConfig();
+    }
+
+    /**
+     * Les fichiers de données réellement commités doivent rester chargeables
+     * et respecter la structure attendue par les templates.
+     *
+     * @dataProvider realModesProvider
+     */
+    public function testRealDataFilesAreValid(string $mode): void
+    {
+        $parameterBag = new ParameterBag([
+            'app.mode' => $mode,
+            'kernel.project_dir' => dirname(__DIR__, 2),
+        ]);
+        $service = new ConfigService($parameterBag, $this->filesystem);
+
+        $this->assertNotEmpty($service->getEdition());
+        $this->assertNotEmpty($service->getTeams());
+        $this->assertNotEmpty($service->getPerformances());
+
+        foreach ($service->getPerformances() as $code => $performance) {
+            $this->assertArrayHasKey('name', $performance, "$mode/$code");
+            $this->assertArrayHasKey('flag', $performance, "$mode/$code");
+            $this->assertArrayHasKey('metadata', $performance, "$mode/$code");
+            $this->assertIsArray($performance['metadata'], "$mode/$code");
+        }
+    }
+
+    /**
+     * @return iterable<array{string}>
+     */
+    public static function realModesProvider(): iterable
+    {
+        yield ['eurovision'];
+        yield ['missfrance'];
     }
 }

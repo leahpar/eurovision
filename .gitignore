@@ -33,3 +33,8 @@ phpstan.neon
 .phpunit.result.cache
 ###< phpunit/phpunit ###
 config/reference.php
+
+###> suivi live (fichiers générés) ###
+/public/live/*
+!/public/live/.gitkeep
+###< suivi live ###

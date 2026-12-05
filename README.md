@@ -18,9 +18,9 @@ Cette application Symfony permet de :
 
 ## Prérequis
 
-- PHP 8.2+
+- PHP 8.4+
 - Composer
-- Symfony 7.2+
+- Symfony 7.4
 - Navigateur moderne (avec support de JavaScript et localStorage)
 
 ## Installation
@@ -84,6 +84,16 @@ APP_MODE=eurovision
 APP_MODE=missfrance
 ```
 
+## Page d'administration
+
+La page `/admin` (et ses actions : reset des votes, suppression/modification de joueurs) est protégée
+par une authentification HTTP. Utilisateur `admin`, mot de passe défini dans `.env.local` :
+```bash
+# .env.local
+ADMIN_PASSWORD=un-mot-de-passe
+```
+Sans `ADMIN_PASSWORD`, l'administration est inaccessible.
+
 ## Démarrage
 
 1. Lancer le serveur de développement Symfony :
@@ -132,6 +142,7 @@ symfony server:start
 ```bash
 APP_ENV=prod
 APP_SECRET=your_secret
+ADMIN_PASSWORD=un-mot-de-passe
 ```
 
 2. Vider le cache :
@@ -142,6 +153,7 @@ php bin/console cache:clear --env=prod
 3. S'assurer des permissions en écriture :
 ```bash
 chmod -R 777 var/storage
+chmod 777 public/live   # suivi en direct : fichier écrit par PHP, servi directement par Apache
 ```
 
 ## PWA (Progressive Web App)

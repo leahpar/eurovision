@@ -56,7 +56,7 @@ class VoteService
         
         // Chercher l'utilisateur par pseudo
         foreach ($votes as $id => $userData) {
-            if (isset($userData['pseudo']) && $userData['pseudo'] === $pseudo) {
+            if (isset($userData['pseudo']) && self::normalizePseudo($userData['pseudo']) === self::normalizePseudo($pseudo)) {
                 // On a trouvé l'utilisateur
                 return $userData;
             }
@@ -86,6 +86,24 @@ class VoteService
     }
 
     /**
+     * Forme normalisée d'un pseudo pour les comparaisons : insensible à la casse et aux espaces.
+     * Sur iOS, le clavier met souvent une majuscule automatique : « marie » et « Marie » doivent
+     * retrouver le même compte quand un joueur se reconnecte (stockage vidé, Safari vs PWA…).
+     */
+    public static function normalizePseudo(string $pseudo): string
+    {
+        return mb_strtolower(self::cleanPseudo($pseudo));
+    }
+
+    /**
+     * Pseudo tel qu'enregistré : espaces superflus supprimés.
+     */
+    private static function cleanPseudo(string $pseudo): string
+    {
+        return trim((string) preg_replace('/\s+/u', ' ', $pseudo));
+    }
+
+    /**
      * Génère un ID unique pour un utilisateur.
      */
     private function generateUserId(): string
@@ -106,7 +124,8 @@ class VoteService
     public function saveUserVotes(string $pseudo, string $team, array $scores, ?string $userId = null): array
     {
         // Validation des données
-        if (empty($pseudo) || empty($team)) {
+        $pseudo = self::cleanPseudo($pseudo);
+        if ($pseudo === '' || empty($team)) {
             throw new \InvalidArgumentException('Le pseudo et l\'équipe sont obligatoires.');
         }
 
@@ -130,57 +149,38 @@ class VoteService
             }
         }
 
-        // Chargement des votes existants
-        if ($this->votes === null) {
-            $this->loadVotes();
-        }
-
-        // Recherche de l'utilisateur existant par pseudo d'abord
-        $foundUserId = null;
-        $existingUserData = null;
-
-        // Parcourir les votes pour chercher un utilisateur avec ce pseudo
-        foreach ($this->votes['votes'] as $id => $data) {
-            if (isset($data['pseudo']) && $data['pseudo'] === $pseudo) {
-                $foundUserId = $id;
-                $existingUserData = $data;
-                break;
+        // Lecture + fusion + écriture sous verrou, sur l'état le plus récent du fichier
+        $success = $this->updateVotes(function () use ($pseudo, $team, $scores, &$userId): void {
+            // Recherche d'un utilisateur existant avec ce pseudo (permet de se reconnecter sans userId)
+            $foundUserId = null;
+            foreach ($this->votes['votes'] as $id => $data) {
+                if (isset($data['pseudo']) && self::normalizePseudo($data['pseudo']) === self::normalizePseudo($pseudo)) {
+                    $foundUserId = $id;
+                    break;
+                }
             }
-        }
 
-        // Utiliser l'ID fourni ou trouvé, ou générer un nouveau
-        if ($userId !== null && !empty(trim($userId))) {
-            // ID fourni explicitement, on le garde
-        } elseif ($foundUserId !== null && !empty(trim($foundUserId))) {
-            // ID trouvé pour ce pseudo
-            $userId = $foundUserId;
-        } else {
-            // Nouveau utilisateur ou ID invalide - générer un nouvel ID
-            $userId = $this->generateUserId();
-        }
+            // Utiliser l'ID fourni ou trouvé, ou en générer un nouveau
+            if ($userId === null || trim($userId) === '') {
+                $userId = ($foundUserId !== null && trim($foundUserId) !== '') ? $foundUserId : $this->generateUserId();
+            }
 
-        // Récupérer les scores existants s'il y en a
-        $existingScores = [];
-        if ($existingUserData !== null && isset($existingUserData['scores']) && is_array($existingUserData['scores'])) {
-            $existingScores = $existingUserData['scores'];
-        }
+            // Scores existants : ceux de l'ID, à défaut ceux du pseudo
+            $existing = $this->votes['votes'][$userId] ?? ($foundUserId !== null ? $this->votes['votes'][$foundUserId] : null);
+            $existingScores = (isset($existing['scores']) && is_array($existing['scores'])) ? $existing['scores'] : [];
 
-        // Fusion des scores existants avec les nouveaux scores
-        $mergedScores = array_merge($existingScores, $scores);
+            // Même pseudo à la casse près : on garde l'orthographe d'origine
+            if (isset($existing['pseudo']) && self::normalizePseudo($existing['pseudo']) === self::normalizePseudo($pseudo)) {
+                $pseudo = $existing['pseudo'];
+            }
 
-        // Préparation des données de vote mises à jour
-        $userData = [
-            'pseudo' => $pseudo,
-            'team' => $team,
-            'scores' => $mergedScores,
-        ];
+            $this->votes['votes'][$userId] = [
+                'pseudo' => $pseudo,
+                'team' => $team,
+                'scores' => array_merge($existingScores, $scores),
+            ];
+        });
 
-        // Mise à jour des votes en utilisant l'ID comme clé
-        $this->votes['votes'][$userId] = $userData;
-
-        // Sauvegarde des votes
-        $success = $this->saveVotes();
-        
         return [
             'userId' => $userId,
             'success' => $success
@@ -1015,8 +1015,9 @@ class VoteService
      */
     public function resetVotes(): bool
     {
-        $this->votes = ['votes' => []];
-        return $this->saveVotes();
+        return $this->updateVotes(function (): void {
+            $this->votes = ['votes' => []];
+        });
     }
 
     /**
@@ -1024,16 +1025,13 @@ class VoteService
      */
     public function deleteUser(string $userId): bool
     {
-        if ($this->votes === null) {
-            $this->loadVotes();
-        }
+        return $this->updateVotes(function () use ($userId): void {
+            if (!isset($this->votes['votes'][$userId])) {
+                throw new \InvalidArgumentException(sprintf('Le joueur avec l\'ID "%s" n\'existe pas.', $userId));
+            }
 
-        if (!isset($this->votes['votes'][$userId])) {
-            throw new \InvalidArgumentException(sprintf('Le joueur avec l\'ID "%s" n\'existe pas.', $userId));
-        }
-
-        unset($this->votes['votes'][$userId]);
-        return $this->saveVotes();
+            unset($this->votes['votes'][$userId]);
+        });
     }
 
     /**
@@ -1041,23 +1039,22 @@ class VoteService
      */
     public function updateUser(string $userId, string $newPseudo, string $team): bool
     {
-        if ($this->votes === null) {
-            $this->loadVotes();
-        }
+        $newPseudo = self::cleanPseudo($newPseudo);
 
-        if (!isset($this->votes['votes'][$userId])) {
-            throw new \InvalidArgumentException(sprintf('Le joueur avec l\'ID "%s" n\'existe pas.', $userId));
-        }
-
-        foreach ($this->votes['votes'] as $id => $data) {
-            if ($id !== $userId && isset($data['pseudo']) && $data['pseudo'] === $newPseudo) {
-                throw new \InvalidArgumentException(sprintf('Le pseudo "%s" est déjà utilisé par un autre joueur.', $newPseudo));
+        return $this->updateVotes(function () use ($userId, $newPseudo, $team): void {
+            if (!isset($this->votes['votes'][$userId])) {
+                throw new \InvalidArgumentException(sprintf('Le joueur avec l\'ID "%s" n\'existe pas.', $userId));
             }
-        }
 
-        $this->votes['votes'][$userId]['pseudo'] = $newPseudo;
-        $this->votes['votes'][$userId]['team'] = $team;
-        return $this->saveVotes();
+            foreach ($this->votes['votes'] as $id => $data) {
+                if ($id !== $userId && isset($data['pseudo']) && self::normalizePseudo($data['pseudo']) === self::normalizePseudo($newPseudo)) {
+                    throw new \InvalidArgumentException(sprintf('Le pseudo "%s" est déjà utilisé par un autre joueur.', $newPseudo));
+                }
+            }
+
+            $this->votes['votes'][$userId]['pseudo'] = $newPseudo;
+            $this->votes['votes'][$userId]['team'] = $team;
+        });
     }
 
     /**
@@ -1082,77 +1079,60 @@ class VoteService
         }
 
         // S'assurer que la structure du fichier est correcte
-        if (!isset($votes['votes'])) {
+        if (!isset($votes['votes']) || !is_array($votes['votes'])) {
             $votes = ['votes' => []];
-        }
-        
-        // Migration du format ancien (pseudo => data) vers nouveau (id => data avec pseudo)
-        $needsMigration = false;
-        $newVotes = [];
-        
-        foreach ($votes['votes'] as $key => $data) {
-            // Si la clé est vide, c'est une erreur de migration précédente - à nettoyer
-            if (empty(trim($key))) {
-                $needsMigration = true;
-                continue;
-            }
-            
-            // Si la première partie de la clé n'est pas "usr_" et qu'il n'y a pas de champ pseudo
-            // c'est l'ancien format où le pseudo est la clé
-            if (!str_starts_with($key, 'usr_') && !isset($data['pseudo'])) {
-                $needsMigration = true;
-                $newId = $this->generateUserId();
-                $newVotes[$newId] = array_merge(['pseudo' => $key], $data);
-            } else {
-                $newVotes[$key] = $data;
-            }
-        }
-        
-        // Si on a fait une migration, mettre à jour et sauvegarder
-        if ($needsMigration) {
-            $votes['votes'] = $newVotes;
-            
-            // Sauvegarder le fichier migré
-            $content = json_encode($votes, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-            file_put_contents($this->votesFilePath, $content);
         }
 
         $this->votes = $votes;
     }
 
     /**
-     * Sauvegarde les votes dans le fichier JSON avec un mécanisme de verrouillage.
+     * Modifie les votes de façon atomique : verrou exclusif, relecture du fichier,
+     * application de la modification, écriture, libération du verrou.
+     *
+     * Sans ça, deux requêtes simultanées partent chacune d'une copie périmée
+     * et la dernière à écrire efface les modifications de l'autre.
+     *
+     * @param callable(): void $mutation Modifie $this->votes (peut lever une exception : rien n'est écrit)
      */
-    private function saveVotes(): bool
+    private function updateVotes(callable $mutation): bool
     {
-        // Utiliser un verrouillage de fichier pour éviter les conflits d'écriture
-        $store = new FlockStore(sys_get_temp_dir());
-        $lockFactory = new LockFactory($store);
-        $lock = $lockFactory->createLock('votes.json');
+        $lockFactory = new LockFactory(new FlockStore(sys_get_temp_dir()));
+        $lock = $lockFactory->createLock('votes_' . md5($this->votesFilePath));
 
-        if (!$lock->acquire()) {
-            // Impossible d'obtenir le verrouillage
-            return false;
-        }
+        // Bloquant : on attend son tour plutôt que d'échouer
+        $lock->acquire(true);
 
         try {
-            // Assurer que le répertoire existe
-            $directory = dirname($this->votesFilePath);
-            if (!$this->filesystem->exists($directory)) {
-                $this->filesystem->mkdir($directory, 0755);
-            }
-
-            // Écrire les données
-            $content = json_encode($this->votes, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
-            if ($content === false) {
-                throw new \RuntimeException('Impossible d\'encoder les votes en JSON.');
-            }
-
-            file_put_contents($this->votesFilePath, $content);
+            $this->loadVotes();
+            $mutation();
+            $this->writeVotes();
             return true;
         } finally {
-            // Toujours libérer le verrou
             $lock->release();
+        }
+    }
+
+    /**
+     * Écrit le fichier de votes via un fichier temporaire + rename (atomique) :
+     * un lecteur concurrent voit l'ancienne ou la nouvelle version, jamais un fichier tronqué.
+     */
+    private function writeVotes(): void
+    {
+        $directory = dirname($this->votesFilePath);
+        if (!$this->filesystem->exists($directory)) {
+            $this->filesystem->mkdir($directory, 0755);
+        }
+
+        $content = json_encode($this->votes, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        if ($content === false) {
+            throw new \RuntimeException('Impossible d\'encoder les votes en JSON.');
+        }
+
+        $tmpFile = $this->votesFilePath . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (file_put_contents($tmpFile, $content) === false || !rename($tmpFile, $this->votesFilePath)) {
+            @unlink($tmpFile);
+            throw new \RuntimeException(sprintf('Impossible d\'écrire le fichier de votes %s.', $this->votesFilePath));
         }
     }
 }

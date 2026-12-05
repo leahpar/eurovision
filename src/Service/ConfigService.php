@@ -45,7 +45,7 @@ class ConfigService
      */
     public function getTeams(): array
     {
-        return $this->getConfig()['teams'];
+        return $this->getConfig()['teams'] ?? [];
     }
 
     /**
@@ -55,7 +55,7 @@ class ConfigService
      */
     public function getPerformances(): array
     {
-        return $this->getConfig()['performances'];
+        return $this->getConfig()['performances'] ?? [];
     }
 
     /**
