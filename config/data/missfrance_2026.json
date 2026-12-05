@@ -1,0 +1,342 @@
+{
+  "edition": "Miss France 2026",
+  "teams": [
+    "Les Langlois",
+    "Les Ribet",
+    "Les Lucas",
+    "Les Potes",
+    "Invités"
+  ],
+  "performances": {
+    "ALS": {
+      "name": "Alsace",
+      "flag": "",
+      "metadata": {
+        "candidate": "Julie Decroix",
+        "age": 20,
+        "height": 1.75,
+        "city": "Blotzheim",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286a9c977495644daf1685_20251108_sipa-mf-studio0711.jpg"
+      }
+    },
+    "AQU": {
+      "name": "Aquitaine",
+      "flag": "",
+      "metadata": {
+        "candidate": "Aïnhoa Lahitete",
+        "age": 19,
+        "height": 1.73,
+        "city": "Hendaye",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa2f1776382bcb66cc6_20251108_sipa-mf-studio3784.jpg"
+      }
+    },
+    "AUV": {
+      "name": "Auvergne",
+      "flag": "",
+      "metadata": {
+        "candidate": "Alice De Lima Guimaraes",
+        "age": 19,
+        "height": 1.72,
+        "city": "Vichy",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa11083e986d116b3b9_20251108_sipa-mf-studio2928.jpg"
+      }
+    },
+    "BOU": {
+      "name": "Bourgogne",
+      "flag": "",
+      "metadata": {
+        "candidate": "Charlène Laurin",
+        "age": 22,
+        "height": 1.82,
+        "city": "L'Abergement-Sainte-Colombe",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa7625c0db3720666d8_20251108_sipa-mf-studio4775.jpg"
+      }
+    },
+    "BRE": {
+      "name": "Bretagne",
+      "flag": "",
+      "metadata": {
+        "candidate": "Ninon Crolas",
+        "age": 18,
+        "height": 1.71,
+        "city": "Ploërmel",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa2e1fabec508e79afe_20251108_sipa-mf-studio3186.jpg"
+      }
+    },
+    "CVL": {
+      "name": "Centre-Val-de-Loire",
+      "flag": "",
+      "metadata": {
+        "candidate": "Anna Valero",
+        "age": 19,
+        "height": 1.74,
+        "city": "Tours",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa1e6fbd5ae1f082723_20251108_sipa-mf-studio2560.jpg"
+      }
+    },
+    "CHA": {
+      "name": "Champagne-Ardenne",
+      "flag": "",
+      "metadata": {
+        "candidate": "Ynès Lallemand",
+        "age": 19,
+        "height": 1.72,
+        "city": "Reims",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa3f2daba7d8d861bb3_20251108_sipa-mf-studio4588.jpg"
+      }
+    },
+    "COR": {
+      "name": "Corse",
+      "flag": "",
+      "metadata": {
+        "candidate": "Manon Mateus",
+        "age": 23,
+        "height": 1.71,
+        "city": "Sartène",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/692c8b7daf4347bd76f56655_Capture%20d%E2%80%99e%CC%81cran%202025-11-30%20a%CC%80%2019.22.45.png"
+      }
+    },
+    "CAZ": {
+      "name": "Côte d'Azur",
+      "flag": "",
+      "metadata": {
+        "candidate": "Luna Maiolino",
+        "age": 19,
+        "height": 1.75,
+        "city": "Cannes",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa2812111cc935f3d95_20251108_sipa-mf-studio4123.jpg"
+      }
+    },
+    "FCO": {
+      "name": "Franche-Comté",
+      "flag": "",
+      "metadata": {
+        "candidate": "Jade Cholley",
+        "age": 19,
+        "height": 1.77,
+        "city": "Besançon",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa07e3dbd80b8989bdb_20251108_sipa-mf-studio0892.jpg"
+      }
+    },
+    "GUA": {
+      "name": "Guadeloupe",
+      "flag": "",
+      "metadata": {
+        "candidate": "Naomi Torrent",
+        "age": 30,
+        "height": 1.77,
+        "city": "Basse-Terre",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa2b2e3862281b90543_20251108_sipa-mf-studio4266.jpg"
+      }
+    },
+    "GUY": {
+      "name": "Guyane",
+      "flag": "",
+      "metadata": {
+        "candidate": "Alicia Mertosetiko",
+        "age": 20,
+        "height": 1.73,
+        "city": "Rémire-Montjoly",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa38ee23c760d9aa994_20251108_sipa-mf-studio4458.jpg"
+      }
+    },
+    "IDF": {
+      "name": "Ile-de-France",
+      "flag": "",
+      "metadata": {
+        "candidate": "Mareva Michel",
+        "age": 21,
+        "height": 1.78,
+        "city": "Le Chesnay-Rocquencourt",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286ab0afc63d37c3fc3382_20251108_sipa-mf-studio6871.jpg"
+      }
+    },
+    "LAN": {
+      "name": "Languedoc",
+      "flag": "",
+      "metadata": {
+        "candidate": "Lou Lambert",
+        "age": 19,
+        "height": 1.72,
+        "city": "Carnon",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa786c2413fe58d844a_20251108_sipa-mf-studio5456.jpg"
+      }
+    },
+    "LIM": {
+      "name": "Limousin",
+      "flag": "",
+      "metadata": {
+        "candidate": "Aloïce Sejotte",
+        "age": 24,
+        "height": 1.74,
+        "city": "Chamboret",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa4cee2006e52bf7076_20251108_sipa-mf-studio4953.jpg"
+      }
+    },
+    "LOR": {
+      "name": "Lorraine",
+      "flag": "",
+      "metadata": {
+        "candidate": "Camille L'Étang",
+        "age": 23,
+        "height": 1.72,
+        "city": "Liverdun",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa21a58e7c7de4e9374_20251108_sipa-mf-studio3391.jpg"
+      }
+    },
+    "MAR": {
+      "name": "Martinique",
+      "flag": "",
+      "metadata": {
+        "candidate": "Léaline Patry",
+        "age": 21,
+        "height": 1.71,
+        "city": "Le François",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286a9ca675d718c75a9647_20251108_sipa-mf-studio1358.jpg"
+      }
+    },
+    "MAY": {
+      "name": "Mayotte",
+      "flag": "",
+      "metadata": {
+        "candidate": "Kamillat Hervian",
+        "age": 24,
+        "height": 1.73,
+        "city": "Ouangani",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa1332f130c83401b44_20251108_sipa-mf-studio2348.jpg"
+      }
+    },
+    "MIP": {
+      "name": "Midi-Pyrénées",
+      "flag": "",
+      "metadata": {
+        "candidate": "Léa Chabrel",
+        "age": 24,
+        "height": 1.7,
+        "city": "Tarascon-sur-Ariège",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa1275436071e4c010e_20251108_sipa-mf-studio1019.jpg"
+      }
+    },
+    "NPC": {
+      "name": "Nord-Pas-de-Calais",
+      "flag": "",
+      "metadata": {
+        "candidate": "Lola Lacheré",
+        "age": 20,
+        "height": 1.74,
+        "city": "Berck-sur-Mer",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286ab00337e137cbf52888_20251108_sipa-mf-studio6981.jpg"
+      }
+    },
+    "NOR": {
+      "name": "Normandie",
+      "flag": "",
+      "metadata": {
+        "candidate": "Victoire Dupuis",
+        "age": 19,
+        "height": 1.7,
+        "city": "Rouen",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa18a501595192c29c1_20251108_sipa-mf-studio1995.jpg"
+      }
+    },
+    "NCA": {
+      "name": "Nouvelle-Calédonie",
+      "flag": "",
+      "metadata": {
+        "candidate": "Juliette Collet",
+        "age": 23,
+        "height": 1.7,
+        "city": "Nouméa",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa7e4cee31ebe7842bb_20251108_sipa-mf-studio5210.jpg"
+      }
+    },
+    "PDL": {
+      "name": "Pays de la Loire",
+      "flag": "",
+      "metadata": {
+        "candidate": "Lola Winter",
+        "age": 19,
+        "height": 1.71,
+        "city": "Saint-Nazaire",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa040c210bff4643010_20251108_sipa-mf-studio2776.jpg"
+      }
+    },
+    "PIC": {
+      "name": "Picardie",
+      "flag": "",
+      "metadata": {
+        "candidate": "Emma Boivin",
+        "age": 24,
+        "height": 1.77,
+        "city": "Beauvais",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286ab0d4dbd0af917427f7_20251108_sipa-mf-studio7162.jpg"
+      }
+    },
+    "POI": {
+      "name": "Poitou-Charentes",
+      "flag": "",
+      "metadata": {
+        "candidate": "Agathe Michelet",
+        "age": 26,
+        "height": 1.74,
+        "city": "La Couronne",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa4d0dec8cd8a8ad880_20251108_sipa-mf-studio5972.jpg"
+      }
+    },
+    "PRO": {
+      "name": "Provence",
+      "flag": "",
+      "metadata": {
+        "candidate": "Julie Zitouni",
+        "age": 26,
+        "height": 1.72,
+        "city": "Marseille",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa77e3dbd80b8989e02_20251108_sipa-mf-studio6175.jpg"
+      }
+    },
+    "REU": {
+      "name": "Réunion",
+      "flag": "",
+      "metadata": {
+        "candidate": "Priya Padavatan",
+        "age": 19,
+        "height": 1.7,
+        "city": "Bras-Panon",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa791ec71dde1b2c13f_20251108_sipa-mf-studio5651.jpg"
+      }
+    },
+    "RHA": {
+      "name": "Rhône-Alpes",
+      "flag": "",
+      "metadata": {
+        "candidate": "Noémie Baiamonte",
+        "age": 21,
+        "height": 1.71,
+        "city": "Replonges",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa25af3a4328f0bcb36_20251108_sipa-mf-studio3638.jpg"
+      }
+    },
+    "ROU": {
+      "name": "Roussillon",
+      "flag": "",
+      "metadata": {
+        "candidate": "Déborah Adelin-Chabal",
+        "age": 18,
+        "height": 1.75,
+        "city": "Cabestany",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa0290f3518082d005e_20251108_sipa-mf-studio1588.jpg"
+      }
+    },
+    "TAH": {
+      "name": "Tahiti",
+      "flag": "",
+      "metadata": {
+        "candidate": "Hinaupoko Deveze",
+        "age": 23,
+        "height": 1.82,
+        "city": "Māhina",
+        "photo": "https://cdn.prod.website-files.com/629776044f2cac1995022b78/69286aa7b0b679d114cc88be_20251108_sipa-mf-studio6624.jpg"
+      }
+    }
+  }
+}

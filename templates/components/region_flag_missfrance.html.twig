@@ -1,0 +1,7 @@
+{# Drapeau d'une région Miss France (public/images/missfrance/regions/<CODE>.svg)
+   Variables : code (expression Alpine donnant le code région), class (taille/marges) #}
+<img :src="{{ code }} ? '{{ asset('images/missfrance/regions/') }}' + {{ code }} + '.svg' : null"
+     alt=""
+     class="{{ class|default('h-6 mr-2') }} w-auto flex-shrink-0 rounded-sm ring-1 ring-black/10"
+     onerror="this.style.display='none'"
+     onload="this.style.display=''">

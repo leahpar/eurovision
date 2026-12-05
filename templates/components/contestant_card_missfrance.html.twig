@@ -5,11 +5,26 @@
 
     {# Photo de la candidate #}
     <template x-if="performance.metadata.photo">
-        <div class="w-full aspect-[3/4] overflow-hidden bg-gray-200">
+        <div class="w-full aspect-[3/4] overflow-hidden bg-gray-200 relative">
             <img :src="performance.metadata.photo"
                  :alt="performance.metadata.candidate"
                  class="w-full h-full object-cover object-top"
                  loading="lazy">
+
+            {# Lien vers le compte Instagram de la candidate #}
+            <template x-if="performance.metadata.instagram">
+                <a :href="'https://www.instagram.com/' + performance.metadata.instagram + '/'"
+                   target="_blank" rel="noopener noreferrer"
+                   :aria-label="'Instagram de ' + performance.metadata.candidate"
+                   class="absolute bottom-2 right-2 p-1.5 rounded-full bg-black/40 text-white hover:bg-black/60 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5" aria-hidden="true">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+                        <circle cx="12" cy="12" r="4"/>
+                        <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"/>
+                    </svg>
+                </a>
+            </template>
         </div>
     </template>
 
@@ -17,7 +32,10 @@
         <div class="flex">
             <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between">
-                    <h3 class="text-lg leading-6 font-bold text-gray-900 truncate" x-text="performance.name"></h3>
+                    <div class="flex items-center min-w-0">
+                        {% include 'components/region_flag_missfrance.html.twig' with {code: 'countryCode', class: 'h-5 mr-2'} %}
+                        <h3 class="text-lg leading-6 font-bold text-gray-900 truncate" x-text="performance.name"></h3>
+                    </div>
                     <span x-show="getScore(countryCode) === 0" class="inline-block ml-2 px-2 py-0.5 text-xs bg-yellow-100 text-yellow-800 rounded-full">
                         Non noté
                     </span>

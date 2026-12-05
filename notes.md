@@ -119,3 +119,53 @@
 - Créer le fichier `config/data/missfrance.json` avec quelques régions de test
 - Personnalisation Tailwind (couleurs, logo selon mode)
 - Tests complets en mode Eurovision puis Miss France
+
+## Drapeaux des régions Miss France — sources Wikimedia Commons (relevé du 2026-12-05)
+
+Base d'URL : `https://commons.wikimedia.org/wiki/File:<nom>` (fichiers SVG). Licence entre parenthèses.
+Les CC BY / CC BY-SA demandent une attribution (auteur + licence).
+
+### Choix évident (drapeau traditionnel ou de la collectivité)
+
+| Code | Région | Fichier Commons | Licence |
+|---|---|---|---|
+| ALS | Alsace | `Flag of Alsace.svg` | domaine public |
+| AQU | Aquitaine | `Flag of Aquitaine.svg` | CC0 |
+| AUV | Auvergne | `Flag of Auvergne.svg` | CC0 |
+| BOU | Bourgogne | `Flag of Bourgogne.svg` | CC0 |
+| BRE | Bretagne | `Flag of Brittany.svg` (Gwenn ha du) | CC BY-SA 4.0 |
+| CVL | Centre-Val-de-Loire | `Flag of Centre-Val de Loire.svg` | domaine public |
+| CHA | Champagne-Ardenne | `Flag of Champagne-Ardenne.svg` | CC0 |
+| COR | Corse | `Flag of Corsica.svg` | CC0 |
+| FCO | Franche-Comté | `Flag of Franche-Comté.svg` | CC BY-SA 3.0 |
+| GUY | Guyane | `Flag of French Guiana.svg` | domaine public |
+| LAN | Languedoc | `Flag of Languedoc.svg` | CC0 |
+| LIM | Limousin | `Flag of Limousin.svg` | CC0 |
+| LOR | Lorraine | `Flag of Lorraine.svg` | CC0 |
+| MAY | Mayotte | `Flag of Mayotte (local).svg` | domaine public |
+| MIP | Midi-Pyrénées | `Flag of Midi-Pyrénées.svg` | domaine public |
+| NCA | Nouvelle-Calédonie | `Flag of FLNKS.svg` (drapeau kanak seul, sans le tricolore) | domaine public |
+| PDL | Pays de la Loire | `Flag of Pays de la Loire.svg` | CC BY-SA 4.0 |
+| PIC | Picardie | `Flag of Picardie.svg` | CC0 |
+| PRO | Provence | `Flag of Provence.svg` | CC0 |
+| RHA | Rhône-Alpes | `Flag of Rhône-Alpes.svg` | CC0 |
+| ROU | Roussillon | `Flag of Roussillon.svg` | CC0 |
+| TAH | Tahiti | `Flag of French Polynesia.svg` (officiel) | CC0 |
+
+### Arbitrages retenus (2026-12-05)
+
+| Code | Région | Fichier retenu | Licence |
+|---|---|---|---|
+| CAZ | Côte d'Azur | `Flag of Provence-Alpes-Côte d'Azur.svg` | CC BY-SA 3.0 |
+| IDF | Ile-de-France | `Cultural flag of Île-de-France.svg` | domaine public |
+| NPC | Nord-Pas-de-Calais | `Generic flag of Nord-Pas-de-Calais.svg` | CC0 |
+| NOR | Normandie | `Flag of Normandie.svg` | domaine public |
+| POI | Poitou-Charentes | `Flag of Poitou.svg` | domaine public |
+| MAR | Martinique | `Flag-of-Martinique.svg` | domaine public |
+| GUA | Guadeloupe | `Unofficial flag of Guadeloupe (local).svg` | domaine public |
+| REU | Réunion | `Flag of Réunion (unofficial).svg` | domaine public |
+| SMB | Saint-Martin et Saint-Barthélemy | `Flag of Saint Barthélemy (local).svg` | CC BY 2.5 |
+
+Fichiers copiés dans `public/images/missfrance/regions/<CODE>.svg`, affichés via `templates/components/region_flag_missfrance.html.twig`
+(carte de vote, tableau et stats des résultats). Le code région = clé de `performances` dans `missfrance.json`.
+Commons limite fortement le téléchargement en rafale (HTTP 429) : espacer les requêtes.

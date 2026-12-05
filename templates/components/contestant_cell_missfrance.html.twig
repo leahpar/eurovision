@@ -1,4 +1,5 @@
 {# Cellule de candidate Miss France dans le tableau de résultats #}
 <div class="flex items-center">
+    {% include 'components/region_flag_missfrance.html.twig' with {code: 'entry.countryCode', class: 'h-6 mr-3'} %}
     <span class="font-medium" x-text="entry.name"></span>
 </div>
