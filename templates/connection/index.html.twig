@@ -15,39 +15,21 @@
             userId: '',
             
             init() {
-                // Vérifier d'abord si des données utilisateur sont passées depuis le serveur (reconnexion)
-                {% if userInfo is defined and userInfo %}
-                    this.pseudo = '{{ userInfo.userData.pseudo|e('js') }}';
-                    this.team = '{{ userInfo.userData.team|e('js') }}';
-                    this.userId = '{{ userInfo.userId|e('js') }}';
-                    // Lien de reconnexion d'un autre compte : oublier les notes locales de l'ancien
-                    if (JSON.parse(localStorage.getItem('eurovisionUser') || '{}').userId !== this.userId) {
-                        localStorage.removeItem('eurovisionVotes');
-                        localStorage.removeItem('eurovisionPending');
+                // Récupérer les données sauvegardées dans le localStorage
+                const savedData = localStorage.getItem('eurovisionUser');
+                if (savedData) {
+                    const userData = JSON.parse(savedData);
+                    this.pseudo = userData.pseudo || '';
+                    this.team = userData.team || '';
+                    this.userId = userData.userId || '';
+                    
+                    // Si on est sur la page d'accueil et que l'on a un userId stocké, rediriger vers la page de vote
+                    {% if checkUserSession is defined and checkUserSession %}
+                    if (userData.userId) {
+                        window.location.href = '{{ path('app_vote') }}';
                     }
-                    // Mettre à jour le localStorage
-                    localStorage.setItem('eurovisionUser', JSON.stringify({
-                        pseudo: this.pseudo,
-                        team: this.team,
-                        userId: this.userId
-                    }));
-                {% else %}
-                    // Sinon, récupérer les données sauvegardées dans le localStorage
-                    const savedData = localStorage.getItem('eurovisionUser');
-                    if (savedData) {
-                        const userData = JSON.parse(savedData);
-                        this.pseudo = userData.pseudo || '';
-                        this.team = userData.team || '';
-                        this.userId = userData.userId || '';
-                        
-                        // Si on est sur la page d'accueil et que l'on a un userId stocké, rediriger vers la page de vote
-                        {% if checkUserSession is defined and checkUserSession %}
-                        if (userData.userId) {
-                            window.location.href = '{{ path('app_vote') }}';
-                        }
-                        {% endif %}
-                    }
-                {% endif %}
+                    {% endif %}
+                }
             },
             
             async submit() {
@@ -114,11 +96,7 @@
     <div class="text-center mb-4">
         <img src="{{ asset('images/'~app_mode~'/icon-512x512.png') }}" alt="Eurovision Vote" class="mx-auto h-24 w-auto mb-4">
         <h2 class="text-xl text-gray-600">
-            {% if userInfo is defined and userInfo %}
-                Bon retour parmi nous !<br>Vous pouvez continuer à voter.
-            {% else %}
-                Bienvenue !<br>Pour commencer, identifiez-vous
-            {% endif %}
+            Bienvenue !<br>Pour commencer, identifiez-vous
         </h2>
     </div>
     
@@ -180,11 +158,7 @@
                             Chargement...
                         </span>
                         <span x-show="!isSubmitting">
-                            {% if userInfo is defined and userInfo %}
-                                Continuer à voter
-                            {% else %}
-                                Commencer à voter
-                            {% endif %}
+                            Commencer à voter
                         </span>
                     </button>
                 </div>

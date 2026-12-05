@@ -1,6 +1,6 @@
 # Changelog v3 - Préparation Miss France 2027
 
-Tests validés sous PHP 8.5 : 58 tests PHPUnit, lint Twig/YAML, scénarios navigateur (Playwright).
+Tests validés sous PHP 8.5 : 64 tests PHPUnit, lint Twig/YAML, scénarios navigateur (Playwright).
 
 ---
 
@@ -40,11 +40,11 @@ Tests validés sous PHP 8.5 : 58 tests PHPUnit, lint Twig/YAML, scénarios navig
 
 **Problème :** `/api/admin/*` (reset des votes, suppression et modification de joueurs) n'était pas protégé : seul `^/admin` l'était. Le mot de passe était commité en clair, et un second mot de passe dans `config/packages/dev/security.yaml` l'écrasait en dev.
 
-**Solution :** les routes passent sous `/admin/api/*`, couvertes par le firewall. Le mot de passe est lu depuis `ADMIN_PASSWORD`. Le fichier de sécurité dev est supprimé.
+**Solution :** les routes passent sous `/admin/api/*`, couvertes par le firewall, comme le choix du participant en cours (`/admin/api/set-current-contestant/{id}` : la page résultats demande le mot de passe admin au premier clic). Le mot de passe est lu depuis `ADMIN_PASSWORD`. Le fichier de sécurité dev est supprimé.
 
 **Impact :** ⚠️ définir `ADMIN_PASSWORD` dans le `.env.local` du serveur, sinon l'admin est inaccessible. Les anciens mots de passe restent visibles dans l'historique git : en choisir un nouveau.
 
-**Fichiers :** `config/packages/security.yaml`, `src/Controller/AdminController.php`, `templates/admin/index.html.twig`, `.env`
+**Fichiers :** `config/packages/security.yaml`, `src/Controller/AdminController.php`, `src/Controller/ResultsController.php`, `templates/admin/index.html.twig`, `templates/results/index.html.twig`, `.env`
 
 ---
 
@@ -67,14 +67,14 @@ Tests validés sous PHP 8.5 : 58 tests PHPUnit, lint Twig/YAML, scénarios navig
 - La reconnexion par pseudo était sensible à la casse et aux espaces. Avec la majuscule automatique d'iOS, « bob » et « Bob » créaient deux comptes.
 - Un vote fait moins de 2 s avant la fermeture de l'appli restait coincé sur le téléphone.
 - Un lien de reconnexion ouvert sur le téléphone d'un autre joueur envoyait les notes en attente de ce téléphone sous le mauvais compte.
-- Les apostrophes dans le pseudo étaient abîmées par le lien de reconnexion (`D&#039;Artagnan`).
+- Se déconnecter juste après un vote perdait les notes pas encore envoyées.
 
 **Solution :**
 - Le serveur fait référence. Le téléphone ne garde que les notes non confirmées (`eurovisionPending`), réappliquées par-dessus les votes du serveur à chaque chargement et à chaque retour au premier plan.
 - Les notes en attente partent immédiatement (`fetch` avec `keepalive`) quand l'appli passe en arrière-plan.
 - Les pseudos sont comparés sans tenir compte de la casse ni des espaces (`VoteService::normalizePseudo()`). L'orthographe d'origine est conservée.
 - Les notes locales sont oubliées quand un autre compte se connecte sur le téléphone.
-- Le pseudo est échappé avec `|e('js')` dans le template de reconnexion.
+- La déconnexion envoie d'abord les notes en attente, puis oublie le compte sur le téléphone.
 
 **Impact :** les 8 scénarios navigateur passent (Safari ↔ PWA, stockage vidé, hors ligne, fermeture rapide, données de l'ancienne version). « Marie » et « marie » désignent désormais le même joueur. Testé avec Chromium en émulation iPhone : à vérifier sur un vrai iPhone.
 
@@ -89,6 +89,16 @@ Tests validés sous PHP 8.5 : 58 tests PHPUnit, lint Twig/YAML, scénarios navig
 **Solution :** la page ne se recharge que lors d'une mise à jour du service worker.
 
 **Fichiers :** `templates/base.html.twig`
+
+---
+
+## Reconnexion par pseudo uniquement
+
+**Problème :** le lien de reconnexion (QR code par joueur dans l'admin) faisait double emploi avec la reconnexion par pseudo. Il permettait aussi de renommer un compte avec le pseudo d'un autre joueur. Inversement, la reconnexion par pseudo créait un nouveau compte si les accents différaient (« Héloïse » / « Heloise »), et changeait l'équipe du joueur s'il se trompait de choix.
+
+**Solution :** le lien `/reconnexion/{userId}` et les QR codes par joueur sont supprimés (le QR code du site reste). Les pseudos sont comparés sans les accents ; les emojis restent distincts. Un compte retrouvé garde son équipe : seul l'admin peut la changer.
+
+**Fichiers :** `src/Controller/ConnectionController.php`, `src/Service/VoteService.php`, `templates/connection/index.html.twig`, `templates/admin/index.html.twig`
 
 ---
 
