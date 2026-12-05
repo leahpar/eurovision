@@ -223,7 +223,7 @@ class VoteService
             $ranking[$countryCode] = [
                 'countryCode' => $countryCode,
                 'name' => $performance['name'],
-                'artist' => $performance['metadata']['artist'] ?? '',
+                'artist' => $performance['metadata']['artist'] ?? $performance['metadata']['candidate'] ?? '',
                 'song' => $performance['metadata']['song'] ?? '',
                 'flag' => $performance['flag'],
                 'averageScore' => 0,
@@ -282,7 +282,7 @@ class VoteService
             $ranking[$countryCode] = [
                 'countryCode' => $countryCode,
                 'name' => $performance['name'],
-                'artist' => $performance['metadata']['artist'] ?? '',
+                'artist' => $performance['metadata']['artist'] ?? $performance['metadata']['candidate'] ?? '',
                 'song' => $performance['metadata']['song'] ?? '',
                 'flag' => $performance['flag'],
                 'averageScore' => 0,

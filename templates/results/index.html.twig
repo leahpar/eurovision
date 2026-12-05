@@ -426,7 +426,7 @@
                         <div class="flex items-center">
                             <span class="font-bold text-gray-900" x-text="stats.mainstreamVoter?.pseudo"></span>
                             <span class="text-sm text-gray-500 ml-2" x-text="'(' + stats.mainstreamVoter?.team + ')'"></span>
-                            <span class="ml-auto text-sm bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full" x-text="'Écart moyen: ' + formatScore(stats.mainstreamVoter?.deviation)"></span>
+                            <span class="ml-auto text-sm bg-blue-100 text-blue-800 px-2 py-0.5 rounded-full" x-text="'Écart: ' + formatScore(stats.mainstreamVoter?.deviation)"></span>
                         </div>
                     </div>
                 </div>
@@ -442,7 +442,7 @@
                         <div class="flex items-center">
                             <span class="font-bold text-gray-900" x-text="stats.undergroundVoter?.pseudo"></span>
                             <span class="text-sm text-gray-500 ml-2" x-text="'(' + stats.undergroundVoter?.team + ')'"></span>
-                            <span class="ml-auto text-sm bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full" x-text="'Écart moyen: ' + formatScore(stats.undergroundVoter?.deviation)"></span>
+                            <span class="ml-auto text-sm bg-purple-100 text-purple-800 px-2 py-0.5 rounded-full" x-text="'Écart: ' + formatScore(stats.undergroundVoter?.deviation)"></span>
                         </div>
                     </div>
                 </div>
@@ -455,7 +455,7 @@
                         <div class="flex items-center">
                             <span class="font-bold text-gray-900" x-text="stats.youngestLoverVoter?.pseudo"></span>
                             <span class="text-sm text-gray-500 ml-2" x-text="'(' + stats.youngestLoverVoter?.team + ')'"></span>
-                            <span class="ml-auto text-sm bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full" x-text="'Âge pondéré: ' + formatScore(stats.youngestLoverVoter?.weightedAge) + ' ans'"></span>
+                            <span class="ml-auto text-sm bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full" x-text="'Âge: ' + formatScore(stats.youngestLoverVoter?.weightedAge) + ' ans'"></span>
                         </div>
                     </div>
                 </div>
@@ -467,7 +467,7 @@
                         <div class="flex items-center">
                             <span class="font-bold text-gray-900" x-text="stats.oldestLoverVoter?.pseudo"></span>
                             <span class="text-sm text-gray-500 ml-2" x-text="'(' + stats.oldestLoverVoter?.team + ')'"></span>
-                            <span class="ml-auto text-sm bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full" x-text="'Âge pondéré: ' + formatScore(stats.oldestLoverVoter?.weightedAge) + ' ans'"></span>
+                            <span class="ml-auto text-sm bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full" x-text="'Âge: ' + formatScore(stats.oldestLoverVoter?.weightedAge) + ' ans'"></span>
                         </div>
                     </div>
                 </div>
@@ -495,8 +495,10 @@
                                     <svg x-show="sortBy === 'alpha'" class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
                                 </button>
                             </th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Artiste</th>
-                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chanson</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">{{ app_mode == 'missfrance' ? 'Miss' : 'Artiste' }}</th>
+                            {% if app_mode != 'missfrance' %}
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chanson</th>
+                            {% endif %}
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Note</th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Votes</th>
                             <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Suivre</th>
@@ -518,7 +520,9 @@
                                     {% endif %}
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap" x-text="entry.artist"></td>
-                                <td class="px-6 py-4 whitespace-nowrap" x-text="entry.song"></td>
+                                {% if app_mode != 'missfrance' %}
+                                    <td class="px-6 py-4 whitespace-nowrap" x-text="entry.song"></td>
+                                {% endif %}
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <span class="px-3 py-1 text-sm font-medium bg-indigo-100 text-indigo-800 rounded-full" x-text="formatScore(entry.averageScore)"></span>
                                 </td>
@@ -534,7 +538,7 @@
                             </tr>
                         </template>
                         <tr x-show="ranking.length === 0">
-                            <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                            <td colspan="{{ app_mode == 'missfrance' ? 6 : 7 }}" class="px-6 py-8 text-center text-gray-500">
                                 <span x-show="selectedTeam">Aucun vote pour cette équipe</span>
                                 <span x-show="!selectedTeam">Aucun vote enregistré</span>
                             </td>
