@@ -132,7 +132,7 @@
             // Définit le participant courant (pour scroller les votants sur /vote)
             async setCurrentContestant(contestantId) {
                 try {
-                    const response = await fetch(`/api/set-current-contestant/${contestantId}`, {
+                    const response = await fetch('{{ path('api_set_current_contestant', {id: '__ID__'}) }}'.replace('__ID__', encodeURIComponent(contestantId)), {
                         method: 'POST'
                     });
                     const data = await response.json();
