@@ -446,6 +446,31 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ÂGE -->
+                <div x-show="stats.youngestLoverVoter" class="flex items-center space-x-2">
+                    <div class="rounded-full bg-orange-100 p-2 w-9 h-9 flex items-center justify-center text-lg">🍼</div>
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-600">Le pédophile</h4>
+                        <div class="flex items-center">
+                            <span class="font-bold text-gray-900" x-text="stats.youngestLoverVoter?.pseudo"></span>
+                            <span class="text-sm text-gray-500 ml-2" x-text="'(' + stats.youngestLoverVoter?.team + ')'"></span>
+                            <span class="ml-auto text-sm bg-orange-100 text-orange-800 px-2 py-0.5 rounded-full" x-text="'Âge pondéré: ' + formatScore(stats.youngestLoverVoter?.weightedAge) + ' ans'"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div x-show="stats.oldestLoverVoter" class="flex items-center space-x-2">
+                    <div class="rounded-full bg-gray-100 p-2 w-9 h-9 flex items-center justify-center text-lg">👵</div>
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-600">Le gérontophile</h4>
+                        <div class="flex items-center">
+                            <span class="font-bold text-gray-900" x-text="stats.oldestLoverVoter?.pseudo"></span>
+                            <span class="text-sm text-gray-500 ml-2" x-text="'(' + stats.oldestLoverVoter?.team + ')'"></span>
+                            <span class="ml-auto text-sm bg-gray-100 text-gray-800 px-2 py-0.5 rounded-full" x-text="'Âge pondéré: ' + formatScore(stats.oldestLoverVoter?.weightedAge) + ' ans'"></span>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

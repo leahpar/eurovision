@@ -1023,6 +1023,97 @@ class VoteService
     }
 
     /**
+     * Identifie le votant qui met les meilleures notes aux candidates les plus jeunes.
+     *
+     * @return array{pseudo: string, team: string, weightedAge: float, ageBias: float}|null
+     */
+    public function getYoungestLoverVoter(?string $team = null): ?array
+    {
+        $stats = $this->getVoterAgeStats($team);
+        if (empty($stats)) {
+            return null;
+        }
+
+        usort($stats, fn ($a, $b) => $a['ageBias'] <=> $b['ageBias']);
+
+        return $stats[0]['ageBias'] < 0 ? $stats[0] : null;
+    }
+
+    /**
+     * Identifie le votant qui met les meilleures notes aux candidates les plus âgées.
+     *
+     * @return array{pseudo: string, team: string, weightedAge: float, ageBias: float}|null
+     */
+    public function getOldestLoverVoter(?string $team = null): ?array
+    {
+        $stats = $this->getVoterAgeStats($team);
+        if (empty($stats)) {
+            return null;
+        }
+
+        usort($stats, fn ($a, $b) => $b['ageBias'] <=> $a['ageBias']);
+
+        return $stats[0]['ageBias'] > 0 ? $stats[0] : null;
+    }
+
+    /**
+     * Pour chaque votant : âge moyen des candidates pondéré par ses notes,
+     * et écart avec l'âge moyen (non pondéré) des candidates qu'il a notées.
+     * Écart négatif = préfère les plus jeunes, positif = les plus âgées.
+     * Vide si les performances n'ont pas d'âge (mode Eurovision).
+     *
+     * @return list<array{pseudo: string, team: string, weightedAge: float, ageBias: float}>
+     */
+    private function getVoterAgeStats(?string $team): array
+    {
+        $ages = [];
+        foreach ($this->configService->getPerformances() as $code => $performance) {
+            if (isset($performance['metadata']['age']) && is_numeric($performance['metadata']['age'])) {
+                $ages[$code] = (float) $performance['metadata']['age'];
+            }
+        }
+
+        if (empty($ages)) {
+            return [];
+        }
+
+        $stats = [];
+        foreach ($this->getAllVotes() as $userData) {
+            if ($team !== null && ($userData['team'] ?? null) !== $team) {
+                continue;
+            }
+
+            if (!isset($userData['pseudo'], $userData['scores']) || !is_array($userData['scores'])) {
+                continue;
+            }
+
+            $scores = array_intersect_key($userData['scores'], $ages);
+            $scoreSum = array_sum($scores);
+            if (count($scores) < 3 || $scoreSum <= 0) {
+                continue;
+            }
+
+            $weightedAgeSum = 0;
+            $ageSum = 0;
+            foreach ($scores as $code => $score) {
+                $weightedAgeSum += $ages[$code] * $score;
+                $ageSum += $ages[$code];
+            }
+
+            $weightedAge = $weightedAgeSum / $scoreSum;
+
+            $stats[] = [
+                'pseudo' => $userData['pseudo'],
+                'team' => $userData['team'] ?? 'Inconnue',
+                'weightedAge' => $weightedAge,
+                'ageBias' => $weightedAge - $ageSum / count($scores),
+            ];
+        }
+
+        return $stats;
+    }
+
+    /**
      * Réinitialise tous les votes.
      */
     public function resetVotes(): bool

@@ -419,4 +419,38 @@ class VoteServiceTest extends TestCase
 
         $this->assertSame([], $this->createService()->getAllVotes());
     }
+
+    public function testAgeStatsWithoutAgesReturnNull(): void
+    {
+        $service = $this->createService($this->threeVoters());
+
+        $this->assertNull($service->getYoungestLoverVoter());
+        $this->assertNull($service->getOldestLoverVoter());
+    }
+
+    public function testAgeStats(): void
+    {
+        file_put_contents($this->projectDir . '/config/data/test.json', json_encode([
+            'edition' => 'Test Edition',
+            'teams' => ['Team Test 1'],
+            'performances' => [
+                'AAA' => ['name' => 'A', 'flagType' => 'emoji', 'flag' => '', 'metadata' => ['age' => 18]],
+                'BBB' => ['name' => 'B', 'flagType' => 'emoji', 'flag' => '', 'metadata' => ['age' => 22]],
+                'CCC' => ['name' => 'C', 'flagType' => 'emoji', 'flag' => '', 'metadata' => ['age' => 28]],
+            ],
+        ]));
+
+        $service = $this->createService([
+            'usr_1' => ['pseudo' => 'Jeunot', 'team' => 'Team Test 1', 'scores' => ['AAA' => 10, 'BBB' => 5, 'CCC' => 1]],
+            'usr_2' => ['pseudo' => 'Neutre', 'team' => 'Team Test 1', 'scores' => ['AAA' => 5, 'BBB' => 5, 'CCC' => 5]],
+            'usr_3' => ['pseudo' => 'Mamie', 'team' => 'Team Test 1', 'scores' => ['AAA' => 1, 'BBB' => 5, 'CCC' => 10]],
+            'usr_4' => ['pseudo' => 'Partiel', 'team' => 'Team Test 1', 'scores' => ['AAA' => 10]],
+        ]);
+
+        $young = $service->getYoungestLoverVoter();
+        $this->assertSame('Jeunot', $young['pseudo'] ?? null);
+        $this->assertEqualsWithDelta((180 + 110 + 28) / 16, $young['weightedAge'], 0.001);
+
+        $this->assertSame('Mamie', $service->getOldestLoverVoter()['pseudo'] ?? null);
+    }
 }

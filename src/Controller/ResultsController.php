@@ -170,6 +170,17 @@ class ResultsController extends AbstractController
             if ($undergroundVoter) {
                 $stats['undergroundVoter'] = $undergroundVoter;
             }
+
+            // Préférences d'âge (seulement si les candidates ont un âge)
+            $youngestLoverVoter = $this->voteService->getYoungestLoverVoter(!empty($team) ? $team : null);
+            if ($youngestLoverVoter) {
+                $stats['youngestLoverVoter'] = $youngestLoverVoter;
+            }
+
+            $oldestLoverVoter = $this->voteService->getOldestLoverVoter(!empty($team) ? $team : null);
+            if ($oldestLoverVoter) {
+                $stats['oldestLoverVoter'] = $oldestLoverVoter;
+            }
             
             return new JsonResponse([
                 'success' => true,
